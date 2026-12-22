@@ -40,7 +40,7 @@ class ApiBillingTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('Know the price.')->assertDontSee('Quick Commerce Dashboard');
         $this->get('/dashboard')->assertOk()->assertSee('Quick Commerce Dashboard');
-        $this->get('/site')->assertOk()->assertSee('Use Cases');
+        $this->get('/site')->assertOk()->assertSee('From price changes to a clearer next step');
         $this->get('/site/pricing')->assertOk()->assertSee('One-time API credit packs');
         $this->get('/site/admin')->assertOk()->assertSee('Super-admin sign in');
         $this->get('/site/not-a-page')->assertNotFound();

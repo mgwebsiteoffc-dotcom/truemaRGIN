@@ -18,6 +18,13 @@ Route::get('/dashboard', function () {
 });
 
 // Separate public website. The dashboard SPA and its catch-all remain intact.
+Route::get('/register', function () {
+    return response(file_get_contents(public_path('site/register.html')), 200, [
+        'Content-Type' => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-store',
+    ]);
+});
+
 Route::prefix('site')->group(function () {
     $html = fn (string $file) => response(file_get_contents(public_path('site/'.$file)), 200, [
         'Content-Type' => 'text/html; charset=UTF-8',
@@ -27,6 +34,7 @@ Route::prefix('site')->group(function () {
     Route::get('/', fn () => $html('index.html'));
     Route::get('/admin', fn () => $html('admin.html'));
     Route::get('/account', fn () => $html('account.html'));
+    Route::get('/register', fn () => $html('register.html'));
     Route::get('/{page}', function (string $page) use ($html) {
         abort_unless(in_array($page, ['use-cases', 'products', 'pricing', 'contact'], true), 404);
 

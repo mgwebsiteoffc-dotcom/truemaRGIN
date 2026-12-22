@@ -771,6 +771,32 @@ INSERT IGNORE INTO `api_plans` (`id`,`kind`,`name`,`description`,`credits`,`prov
   ('20000000-0000-4000-8000-000000000003','monthly','API Pro Monthly',NULL,50000,750000,30,'fixed',10,NULL,1,1,3,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
   ('20000000-0000-4000-8000-000000000004','monthly','API Scale Monthly',NULL,100000,1350000,30,'fixed',10,NULL,1,1,4,'2026-12-22 00:00:00','2026-12-22 00:00:00');
 
+-- Public website copy, editable only by the super-admin.
+DROP TABLE IF EXISTS `site_content`;
+CREATE TABLE `site_content` (
+  `key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `updated_by` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+INSERT IGNORE INTO `site_content` (`key`,`value`,`updated_by`,`created_at`,`updated_at`) VALUES
+  ('hero_eyebrow','Quick-commerce operations, simplified',NULL,NOW(),NOW()),
+  ('hero_title','Know the price. Protect your margin.',NULL,NOW(),NOW()),
+  ('hero_subtitle','TrueMargin brings competitor price intelligence, margin analysis, and authorized quick-commerce API access into one enterprise workspace for growing brands.',NULL,NOW(),NOW()),
+  ('use_cases_title','From price changes to a clearer next step',NULL,NOW(),NOW()),
+  ('use_cases_subtitle','Give every brand a shared operational view: what changed, where it happened, and what action will protect the margin.',NULL,NOW(),NOW()),
+  ('platform_title','An enterprise workspace for quick-commerce teams',NULL,NOW(),NOW()),
+  ('platform_subtitle','From authorized data collection to daily decisions, TrueMargin gives brands a reliable operating rhythm.',NULL,NOW(),NOW()),
+  ('pricing_title','Simple plans, transparent API credits',NULL,NOW(),NOW()),
+  ('pricing_subtitle','Dashboard SaaS plans and QuickCommerceAPI products are shown separately. All amounts are in Indian rupees.',NULL,NOW(),NOW()),
+  ('resources_title','Authorized integrations. Clear controls.',NULL,NOW(),NOW()),
+  ('resources_subtitle','Built for teams that need useful data without bypassing platform rules.',NULL,NOW(),NOW()),
+  ('contact_title','Tell us what your brand needs',NULL,NOW(),NOW()),
+  ('contact_subtitle','Ask about a plan, an API integration, onboarding, or a price-credit adjustment. Messages go to the TrueMargin team.',NULL,NOW(),NOW());
+
 --
 -- Table `migrations`
 --
@@ -791,4 +817,5 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
   (6, '2026_12_22_000000_create_missing_cache_and_queue_tables', 1),
   (7, '2026_12_22_000001_create_competitor_price_tables', 1),
   (8, '2026_12_22_000002_create_price_credit_tables', 1),
-  (9, '2026_12_22_000003_create_api_pricing_and_contact_tables', 1);
+  (9, '2026_12_22_000003_create_api_pricing_and_contact_tables', 1),
+  (10, '2026_12_22_000011_create_site_content_table', 1);

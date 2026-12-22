@@ -22,17 +22,23 @@ php artisan migrate:fresh --seed --force
 php artisan serve
 ```
 
-Open http://127.0.0.1:8000 and log in with:
+Open http://127.0.0.1:8000 for the public website. Brand registration is at `/register`;
+existing brands sign in directly at `/dashboard`. The seeded demo brand login is:
 
 ```
 demo@truemargin.in  /  demo123
 ```
 
+The seeded super-admin login is `admin@truemargin.in` / `admin123` at `/site/admin`.
+These are demo seed values, not production credentials. Run `php artisan db:seed` to create
+them; `DatabaseSeeder` returns early when the demo user already exists. Replace the demo
+passwords before going live.
+
 ## Database
 
 Two ways, both documented in `HOSTINGER-LARAVEL-DEPLOY.md`:
 
-- **`truemargin-mysql.sql`** — ready-made MySQL database (27 tables + demo brand data, with the
+- **`truemargin-mysql.sql`** — ready-made MySQL database (tables + demo brand data, with the
   migrations marked as run). Import it in phpMyAdmin. No terminal needed. New sites only: it
   replaces everything.
 - **`php artisan migrate --seed --force`** — builds the same thing from
@@ -41,7 +47,19 @@ Two ways, both documented in `HOSTINGER-LARAVEL-DEPLOY.md`:
 `public/install.php` does the second one for you in the browser and then locks itself.
 
 To update a site that already runs, use `php artisan migrate --force`, or import
-**`truemargin-mysql-update.sql`** in phpMyAdmin. Both only add new tables.
+**`truemargin-mysql-update.sql`** in phpMyAdmin. Both only add new tables and repeat-safe seeds.
+
+## Public site and administration
+
+- `/` is the detailed public website; browsing does not require signup or login.
+- `/register` creates an empty, non-paid Starter trial workspace. It does not auto-login,
+  connect channels, or clone demo data. Sign in directly afterwards at `/dashboard`.
+- `/dashboard` remains the brand dashboard and payment gate.
+- `/site/admin` is the top-level super-admin area for all brands, SaaS/API billing, public
+  website content, QuickCommerceAPI settings, credit controls, and contact messages.
+  Administrator access requires `users.is_admin = 1`.
+- The public page’s editable headings and introductions are stored in `site_content` and can
+  be changed from **Website content** in `/site/admin`.
 
 ## Deploy on Hostinger
 
@@ -54,7 +72,7 @@ Read **`HOSTINGER-LARAVEL-DEPLOY.md`** — it covers PHP version, MySQL, documen
 |---|---|
 | Dashboard UI (single file) | `public/spa/index.html` |
 | API routes | `routes/api.php` |
-| Page routing (SPA + 404) | `routes/web.php` |
+| Public site, registration, dashboard and admin routing | `routes/web.php` |
 | Plans, margin math, digest text | `app/Support/TrueMargin.php` |
 | Login (Bearer token) | `app/Http/Middleware/TokenAuth.php`, `app/Http/Controllers/AuthController.php` |
 | Dashboard data | `app/Http/Controllers/DashboardController.php` |

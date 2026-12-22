@@ -133,7 +133,8 @@ and it marks the migrations as already done.
 
 1. hPanel → **Databases → phpMyAdmin** → click your database name.
 2. **Import** tab → **Choose file** → select `truemargin-mysql.sql` → **Go**.
-3. Done. Open `https://yourdomain.com` and log in with `demo@truemargin.in` / `demo123`.
+3. Done. Open `https://yourdomain.com` for the public website. Use `/dashboard` for the demo
+   brand login `demo@truemargin.in` / `demo123`, or `/site/admin` for the demo super-admin.
 
 No `.env` editing of the DB is still needed — put the database name, user and password in
 `.env` (step 2). The file only creates the tables; it does not know your credentials.
@@ -164,10 +165,9 @@ automatically, so a zip extract that drops empty folders cannot break the site.
 4. Clear old caches: `php artisan optimize:clear`. Without SSH, delete `config.php` and
    `routes-v7.php` from `bootstrap/cache/` if they are there.
 
-The update of 22 December 2026 adds eleven tables and changes nothing else: five that Laravel needs
-but the first version of `truemargin-mysql.sql` left out (`cache`, `cache_locks`, `jobs`,
-`job_batches`, `failed_jobs`), four for competitor prices, and two for super-admin price-credit
-allowances and their audit history.
+The 22 December 2026 update adds the missing cache/queue, competitor-price, price-credit,
+QuickCommerceAPI, and public-website-content tables. The `site_content` defaults are inserted
+with `INSERT IGNORE`, so importing the update again does not overwrite administrator edits.
 
 ### Permissions
 
@@ -190,8 +190,9 @@ every screen, add this to the **top** of `public/.htaccess`:
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ```
 
-Test from your browser: log in at `https://yourdomain.com`, then check the browser console —
-there should be **no 401s**.
+Test from your browser: open `https://yourdomain.com` without logging in to confirm public
+browsing, then log in at `https://yourdomain.com/dashboard` and check the browser console —
+there should be **no 401s** on authenticated pages.
 
 ---
 
@@ -204,8 +205,9 @@ Email:    demo@truemargin.in
 Password: demo123
 ```
 
-New signups automatically get a copy of the demo data (GlowPure Naturals) so the dashboard
-is not empty.
+New brand registrations at `/register` create an empty, non-paid Starter trial workspace.
+They do not auto-login, connect channels, or copy demo data. After registering, the brand
+signs in directly at `/dashboard` with the email and password it just created.
 
 **Superadmin**
 
@@ -214,7 +216,7 @@ Email:    admin@truemargin.in
 Password: admin123
 ```
 
-On the login screen click **"Admin login"** (under "Manage all brands?"). The admin panel
+Open **`https://yourdomain.com/site/admin`** and use the super-admin sign-in. The admin panel
 shows every brand with its plan, stores, sales, money kept and open alerts, and lets you:
 
 - **Login as brand** — opens that brand's dashboard exactly as they see it, with an orange
@@ -226,6 +228,14 @@ shows every brand with its plan, stores, sales, money kept and open alerts, and 
 - **Price credits** — open a brand's details and add or deduct a monthly price-check allowance.
   Every change records the admin, reason, previous limit and new limit. An override does not
   change QuickCommerceAPI's external account balance.
+- **Website content** — edit the public headings and introductions stored in `site_content`.
+  Public browsing remains open; only an administrator can change this copy.
+- **API administration** — manage provider settings, one-time credit packs, monthly API
+  subscriptions, purchases, fulfillment, and contact messages separately from SaaS billing.
+
+The demo accounts are created by `database/seeders/DatabaseSeeder.php` through
+`php artisan db:seed`. The seeder returns early when the demo user already exists. The credentials
+above are seed values for local/demo use only; replace them before production use.
 
 Only accounts with `is_admin = 1` can reach the admin panel; a normal brand login is refused.
 Change the admin password in the `users` table (`password_hash` = SHA-256 of the new
@@ -308,9 +318,9 @@ rivals in a category cut prices at once.
 4. Keep the cron line from step 7. The same line also runs the price checks, every hour.
 
 **Who gets live prices.** Every live check uses credits you pay for, so only brands with a paid plan
-get them: a real Razorpay payment, or a plan you set in the admin panel. Free signups and the demo
-account always see sample prices. To try it yourself, create a new account, then set its plan in the
-admin panel.
+get them: a real Razorpay payment, an activated plan set in the admin panel, or a separate valid
+API credit purchase/subscription. Starter trials and the demo account see sample prices until paid
+access is granted. To try it yourself, create a new account, then set its plan in the admin panel.
 
 **What a check uses.** One product on one app in one area is 1 credit. A category reads up to 50
 products and is up to 5 credits. Each plan has a monthly limit: Starter 500, Pro 2,000, Scale 8,000.
@@ -356,7 +366,8 @@ php artisan competitors:check --force    # check everything now (uses credits)
 - [ ] `php artisan migrate:fresh --seed --force` run (tables + demo data)
 - [ ] `storage` and `bootstrap/cache` writable (755)
 - [ ] `APP_DEBUG=false`
-- [ ] `https://yourdomain.com` shows the login screen, demo login works
+- [ ] `https://yourdomain.com` shows the public website without requiring login
+- [ ] `/dashboard` demo brand login works; `/site/admin` super-admin login works
 - [ ] No 401s in the browser console
 - [ ] Razorpay keys set and a real test payment upgrades the plan
 - [ ] SMTP set and a manual digest send shows `sent` (not `demo`)
@@ -370,9 +381,10 @@ php artisan competitors:check --force    # check everything now (uses credits)
 
 | Path | What it is |
 |---|---|
+| `public/site/` | Public enterprise website, registration, account and super-admin pages |
 | `public/spa/index.html` | The whole dashboard (single file, no build step) |
 | `routes/api.php` | All API endpoints |
-| `routes/web.php` | Serves the dashboard, 404s unknown `/api/*` |
+| `routes/web.php` | Public site, registration, dashboard and admin routing; 404s unknown `/api/*` |
 | `app/Support/TrueMargin.php` | Plans, margin math, digest text |
 | `app/Http/Middleware/TokenAuth.php` | Bearer-token login |
 | `app/Http/Controllers/` | Auth, Dashboard, Import, Billing, Digest, Competitor |

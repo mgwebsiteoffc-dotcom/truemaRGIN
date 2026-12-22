@@ -162,7 +162,7 @@
   <div class="login-card">
     <div class="logo"><div class="logo-mark">T</div>True<span>Margin</span></div>
     <h1>Quick Commerce Dashboard</h1>
-    <p>For Blinkit, Zepto, Swiggy Instamart and Flipkart Minutes brands. See total sales, money kept, losing products, stores and stock - in simple words.</p>
+    <p>For Blinkit, Zepto, Swiggy Instamart and Flipkart Minutes brands. Existing brands sign in directly with their email and password. New brands can register for an empty Starter trial below.</p>
     <div id="loginError" class="login-error hidden"></div>
     <div id="loginOk" class="login-ok hidden"></div>
     <div class="field"><label>Email address</label><input id="loginEmail" type="email" placeholder="you@yourbrand.in" value="demo@truemargin.in"></div>
@@ -181,10 +181,10 @@
       <div class="field"><label>Brand name</label><input id="suBrand" placeholder="GlowPure Naturals"></div>
       <div class="field"><label>Email address</label><input id="suEmail" type="email" placeholder="you@yourbrand.in"></div>
       <div class="field"><label>Password (minimum 6 characters)</label><input id="suPassword" type="password" placeholder="Create password"></div>
-      <button class="login-btn" onclick="doSignup()">Create Account and Start</button>
-      <p style="font-size:12px;color:#64748B;margin-top:10px;text-align:center">Your demo data will be copied so you can see the dashboard immediately.</p>
+      <button class="login-btn" onclick="doSignup()">Create Starter trial</button>
+      <p style="font-size:12px;color:#64748B;margin-top:10px;text-align:center">Creates an empty, non-paid Starter workspace. No auto-login and no cloned demo data. Sign in directly afterwards.</p>
     </div>
-    <p style="font-size:12px;color:#94A3B8;margin-top:16px;text-align:center">Demo brand: demo@truemargin.in / demo123<br>Admin: admin@truemargin.in / admin123</p>
+    <p style="font-size:12px;color:#64748B;margin-top:16px;text-align:center"><b>Demo seed only:</b> brand demo@truemargin.in / demo123<br>Super-admin admin@truemargin.in / admin123 · <a href="/site/admin">Platform admin</a><br>Replace these credentials before production use.</p>
   </div>
 </div>
 
@@ -625,9 +625,13 @@ async function doSignup(){
   var email=document.getElementById('suEmail').value.trim();
   var pw=document.getElementById('suPassword').value;
   try{
-    var d=await api("/api/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,brand:brand,email:email,password:pw})});
-    showLoginOk("Account created. Welcome, "+name+". Opening dashboard...");
-    setTimeout(function(){ enterApp(d); },800);
+    await api("/api/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,brand:brand,email:email,password:pw})});
+    localStorage.removeItem("tm_token");
+    localStorage.removeItem("tm_user");
+    document.getElementById('loginEmail').value=email;
+    document.getElementById('loginPassword').value=pw;
+    document.getElementById('signupBox').classList.add('hidden');
+    showLoginOk("Starter trial created for "+brand+". No automatic login: sign in directly with the email and password now filled in above.");
   }catch(e){ showLoginError(e.message); }
 }
 async function doLogout(){

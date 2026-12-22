@@ -528,7 +528,7 @@ class CompetitorPricesTest extends TestCase
         $this->assertSame('rival', $product->refresh()->role);
     }
 
-    public function test_a_new_signup_gets_demo_data_and_never_the_data_of_another_brand(): void
+    public function test_a_new_signup_starts_with_an_empty_starter_trial_and_requires_direct_login(): void
     {
         $customer = $this->brand();
         $demo = $this->brand(['email' => 'demo@truemargin.in']);
@@ -539,22 +539,38 @@ class CompetitorPricesTest extends TestCase
             }
         }
 
-        $this->postJson('/api/auth/signup', ['email' => 'new@x.in', 'password' => 'secret123', 'name' => 'New', 'brand' => 'New'])->assertOk();
+        $response = $this->postJson('/api/auth/signup', ['email' => 'new@x.in', 'password' => 'secret123', 'name' => 'New', 'brand' => 'New'])
+            ->assertCreated()
+            ->assertJson(['requires_login' => true, 'workspace' => ['plan' => 'starter', 'status' => 'trial']]);
+        $this->assertArrayNotHasKey('token', $response->json());
 
-        $wid = Workspace::where('user_id', User::where('email', 'new@x.in')->value('id'))->value('id');
-        $this->assertSame(['Demo Serum'], Product::where('workspace_id', $wid)->pluck('name')->all());
-        $this->assertSame(['stock'], Alert::where('workspace_id', $wid)->pluck('category')->all());
+        $user = User::where('email', 'new@x.in')->sole();
+        $wid = Workspace::where('user_id', $user->id)->sole()->id;
+        $workspace = Workspace::find($wid);
+        $this->assertSame('starter', $workspace->plan);
+        $this->assertSame('trial', $workspace->plan_status);
+        $this->assertSame(0, Product::where('workspace_id', $wid)->count());
+        $this->assertSame(0, Alert::where('workspace_id', $wid)->count());
+        $this->assertSame(0, Channel::where('workspace_id', $wid)->count());
+        $this->assertSame('trial', Subscription::where('workspace_id', $wid)->sole()->status);
+        $this->getJson('/api/auth/me')->assertJson(['logged_in' => false]);
+
+        $this->postJson('/api/auth/login', ['email' => 'new@x.in', 'password' => 'secret123'])
+            ->assertOk()
+            ->assertJson(['plan' => 'starter', 'plan_status' => 'trial', 'suspended' => false])
+            ->assertJsonStructure(['token']);
     }
 
     public function test_a_new_signup_starts_empty_when_there_is_no_demo_brand(): void
     {
         $this->brand();
 
-        $this->postJson('/api/auth/signup', ['email' => 'new@x.in', 'password' => 'secret123', 'name' => 'New', 'brand' => 'New'])->assertOk();
+        $this->postJson('/api/auth/signup', ['email' => 'new@x.in', 'password' => 'secret123', 'name' => 'New', 'brand' => 'New'])->assertCreated();
 
         $wid = Workspace::where('user_id', User::where('email', 'new@x.in')->value('id'))->value('id');
         $this->assertSame(0, Product::where('workspace_id', $wid)->count());
         $this->assertSame(0, ChargeEntry::where('workspace_id', $wid)->count());
+        $this->assertSame(0, Channel::where('workspace_id', $wid)->count());
     }
 
     public function test_it_needs_a_login(): void

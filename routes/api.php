@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DigestController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\RazorpayWebhookController;
+use App\Http\Controllers\SiteContentController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SuperadminController;
 use App\Support\TrueMargin;
@@ -26,6 +27,7 @@ Route::get('/health', function () {
 
 // Public /site website data and contact form (no dashboard session required).
 Route::get('/site/plans', [SiteController::class, 'index']);
+Route::get('/site/content', [SiteContentController::class, 'show']);
 Route::post('/site/contact', [SiteController::class, 'contact'])->middleware('throttle:5,1');
 Route::get('/site/platforms', [SiteController::class, 'platforms'])->middleware('throttle:30,1');
 Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])->middleware('throttle:120,1');
@@ -91,6 +93,11 @@ Route::middleware('admin')->group(function () {
     Route::post('/admin/brand/{id}/plan', [SuperadminController::class, 'setPlan']);
     Route::post('/admin/brand/{id}/credits', [SuperadminController::class, 'adjustCredits']);
     Route::post('/admin/brand/{id}/status', [SuperadminController::class, 'setStatus']);
+
+    // Persistent public website copy, editable only by the top-level admin role.
+    Route::get('/admin/content', [SiteContentController::class, 'index']);
+    Route::put('/admin/content', [SiteContentController::class, 'update']);
+    Route::post('/admin/content/{key}/reset', [SiteContentController::class, 'reset']);
 
     // QuickCommerceAPI provider and customer API-plan management.
     Route::get('/admin/api', [ApiAdminController::class, 'index']);

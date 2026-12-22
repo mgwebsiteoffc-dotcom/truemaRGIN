@@ -208,13 +208,16 @@ class SuperadminController extends Controller
 
         $sub = Subscription::firstOrNew(['workspace_id' => $id]);
         $sub->plan = $plan;
-        $sub->status = $ws->plan_status ?? 'active';
+        // Activating a trial is allowed, but changing a plan must not undo a
+        // deliberate suspension. Use the status endpoint to activate it.
+        $status = $ws->plan_status === 'suspended' ? 'suspended' : 'active';
+        $sub->status = $status;
         // A plan given by the admin counts as paid, e.g. after a bank transfer.
         if (! PriceSources::isPaid($id)) {
             $sub->razorpay_payment_id = 'set_by_admin';
         }
         $sub->save();
-        $ws->update(['plan' => $plan]);
+        $ws->update(['plan' => $plan, 'plan_status' => $status]);
 
         return response()->json(['ok' => true, 'message' => 'Plan changed to '.TrueMargin::PLANS[$plan]['name'].' for '.$ws->brand_name]);
     }

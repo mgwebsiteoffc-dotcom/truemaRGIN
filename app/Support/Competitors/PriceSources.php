@@ -2,15 +2,18 @@
 
 namespace App\Support\Competitors;
 
+use App\Models\ApiPurchase;
+use App\Models\ApiSubscription;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
+use Throwable;
 
 /**
  * Decides whether a brand sees live or sample prices.
  *
- * Live checks use up credits you pay for, so only brands with a paid plan get them.
- * Free signups and the public demo account always see sample prices.
+ * Dashboard payments and API purchases are intentionally separate. The existing
+ * isPaid() method remains the dashboard gate; API access is checked independently.
  */
 class PriceSources
 {
@@ -26,7 +29,13 @@ class PriceSources
 
     public function isLive(string $wid): bool
     {
-        return $this->hasLive() && self::isPaid($wid);
+        return $this->hasLive() && (self::isPaid($wid) || self::hasApiAccess($wid));
+    }
+
+    /** True only when the separate API-credit ledger should pay for provider calls. */
+    public function usesApiCredits(string $wid): bool
+    {
+        return $this->isLive($wid) && self::hasApiAccess($wid);
     }
 
     public function hasLive(): bool
@@ -34,6 +43,35 @@ class PriceSources
         return $this->live !== null;
     }
 
+    /**
+     * A valid API purchase or monthly subscription, never a dashboard payment.
+     * Cancelled monthly subscriptions do not fall back to their old purchase row.
+     */
+    public static function hasApiAccess(string $wid): bool
+    {
+        try {
+            $pack = ApiPurchase::where('workspace_id', $wid)
+                ->where('plan_kind', 'credit_pack')
+                ->where('status', 'paid')
+                ->where('fulfillment_status', '!=', 'cancelled')
+                ->where('expires_at', '>', now())
+                ->exists();
+            $monthly = ApiSubscription::where('workspace_id', $wid)
+                ->where('status', 'active')
+                ->where('current_period_end', '>', now())
+                ->exists();
+
+            return $pack || $monthly;
+        } catch (Throwable) {
+            // The original dashboard gate still works before the API migration runs.
+            return false;
+        }
+    }
+
+    /**
+     * Dashboard subscription payment gate. Do not add API purchases here:
+     * SuperadminController uses this method when changing dashboard plans.
+     */
     public static function isPaid(string $wid): bool
     {
         $payment = (string) Subscription::where('workspace_id', $wid)->value('razorpay_payment_id');

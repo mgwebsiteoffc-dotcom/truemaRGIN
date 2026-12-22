@@ -9,6 +9,23 @@ Route::get('/', function () {
     ]);
 });
 
+// Separate public website. The dashboard SPA and its catch-all remain intact.
+Route::prefix('site')->group(function () {
+    $html = fn (string $file) => response(file_get_contents(public_path('site/'.$file)), 200, [
+        'Content-Type' => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-store',
+    ]);
+
+    Route::get('/', fn () => $html('index.html'));
+    Route::get('/admin', fn () => $html('admin.html'));
+    Route::get('/account', fn () => $html('account.html'));
+    Route::get('/{page}', function (string $page) use ($html) {
+        abort_unless(in_array($page, ['use-cases', 'products', 'pricing', 'contact'], true), 404);
+
+        return $html('index.html');
+    })->where(['page' => '[a-z-]+']);
+});
+
 // Any non-API path also serves the dashboard (single-page app).
 // Unknown /api/* paths must never get the dashboard HTML.
 Route::get('/{path?}', function ($path = null) {
@@ -16,7 +33,7 @@ Route::get('/{path?}', function ($path = null) {
         return response()->json(['error' => 'Not found'], 404);
     }
 
-    $file = public_path('spa/' . $path);
+    $file = public_path('spa/'.$path);
     if ($path && ! str_contains($path, '..') && is_file($file)) {
         return response()->file($file);
     }

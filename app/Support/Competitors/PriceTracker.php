@@ -9,6 +9,7 @@ use App\Models\CompetitorWatch;
 use App\Models\PriceCheck;
 use App\Models\PriceCreditAccount;
 use App\Models\Workspace;
+use App\Support\ApiCreditLedger;
 use App\Support\TrueMargin;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,11 @@ class PriceTracker
         ['label' => 'Viman Nagar', 'city' => 'Pune', 'pincode' => '411014', 'lat' => 18.5679, 'lon' => 73.9143],
     ];
 
-    public function __construct(private PriceSources $sources, private CompetitorReport $report) {}
+    public function __construct(
+        private PriceSources $sources,
+        private CompetitorReport $report,
+        private ApiCreditLedger $ledger,
+    ) {}
 
     /** Checks used this month and the effective allowance, including an admin override. */
     public function usage(string $wid): array
@@ -59,9 +64,14 @@ class PriceTracker
 
     public function withinLimit(string $wid, string $kind): bool
     {
+        $cost = $this->sources->for($wid)->cost($kind);
+        if ($this->sources->usesApiCredits($wid)) {
+            return $this->ledger->balance($wid) >= $cost;
+        }
+
         $usage = $this->usage($wid);
 
-        return $usage['limit'] >= $usage['used'] + $this->sources->for($wid)->cost($kind);
+        return $usage['limit'] >= $usage['used'] + $cost;
     }
 
     /** Checks a watch needs in 30 days at its present settings. */
@@ -121,7 +131,7 @@ class PriceTracker
     public function check(CompetitorWatch $watch, string $platform, array $place): array
     {
         if (! $this->withinLimit($watch->workspace_id, $watch->kind)) {
-            throw new PriceSourceException('All price checks in your plan are used for this month.');
+            throw $this->limitException($watch->workspace_id);
         }
 
         // The page and the scheduled run must not pay for the same check twice.
@@ -131,8 +141,15 @@ class PriceTracker
         }
 
         $source = $this->sources->for($watch->workspace_id);
+        $reserved = 0;
+        $settled = false;
+        $providerCalled = false;
         try {
+            $reserved = $this->reserveApiCredits($watch->workspace_id, $watch->kind, $source);
+            $providerCalled = true;
             $result = $source->fetch($watch, $platform, $place);
+            $this->settleApiCredits($watch->workspace_id, $reserved, (int) $result['credits']);
+            $settled = true;
 
             // Keep the last known prices. An empty page is usually a closed store or a wrong search.
             if (! $result['items']) {
@@ -144,7 +161,13 @@ class PriceTracker
             $this->log($source, $watch->workspace_id, $watch->id, $platform, $place, count($result['items']), $result['credits']);
             $changes = DB::transaction(fn () => $this->save($source, $watch, $platform, $place, $result['items']));
         } catch (PriceSourceException $e) {
-            $this->log($source, $watch->workspace_id, $watch->id, $platform, $place, 0, $e->credits, $e->getMessage());
+            if (! $settled && $reserved > 0) {
+                $this->settleApiCredits($watch->workspace_id, $reserved, $e->credits);
+                $settled = true;
+            }
+            if ($providerCalled || $reserved > 0) {
+                $this->log($source, $watch->workspace_id, $watch->id, $platform, $place, 0, $e->credits, $e->getMessage());
+            }
             throw $e;
         } finally {
             $lock->release();
@@ -164,13 +187,68 @@ class PriceTracker
             return $cached;
         }
         if (! $this->withinLimit($wid, 'product')) {
-            throw new PriceSourceException('All price checks in your plan are used for this month.');
+            throw $this->limitException($wid);
         }
-        $list = $source->categories($platform, $place);
-        $this->log($source, $wid, null, $platform, $place, count($list), $this->sources->isLive($wid) ? 1 : 0);
+
+        if (! $this->sources->usesApiCredits($wid)) {
+            $list = $source->categories($platform, $place);
+            $this->log($source, $wid, null, $platform, $place, count($list), $this->sources->isLive($wid) ? 1 : 0);
+            Cache::put($key, $list, now()->addWeek());
+
+            return $list;
+        }
+
+        $reserved = $this->reserveApiCredits($wid, 'product', $source);
+        try {
+            $list = $source->categories($platform, $place);
+            $this->settleApiCredits($wid, $reserved, 1);
+        } catch (PriceSourceException $e) {
+            $this->settleApiCredits($wid, $reserved, $e->credits);
+            $this->log($source, $wid, null, $platform, $place, 0, $e->credits, $e->getMessage());
+
+            throw $e;
+        }
+        $this->log($source, $wid, null, $platform, $place, count($list), 1);
         Cache::put($key, $list, now()->addWeek());
 
         return $list;
+    }
+
+    private function limitException(string $wid): PriceSourceException
+    {
+        if ($this->sources->usesApiCredits($wid)) {
+            return new PriceSourceException('Your API credit balance is too low for this request.');
+        }
+
+        return new PriceSourceException('All price checks in your plan are used for this month.');
+    }
+
+    /** Reserve the maximum provider cost only for a valid API-paid workspace. */
+    private function reserveApiCredits(string $wid, string $kind, PriceSource $source): int
+    {
+        if (! $this->sources->usesApiCredits($wid)) {
+            return 0;
+        }
+        $cost = max(0, $source->cost($kind));
+        if ($cost > 0) {
+            $this->ledger->consume($wid, $cost, 'Reserved QuickCommerceAPI '.$kind.' check');
+        }
+
+        return $cost;
+    }
+
+    /** Settle a reserve to the actual provider credit cost, refunding any difference. */
+    private function settleApiCredits(string $wid, int $reserved, int $actual): void
+    {
+        if ($reserved === 0) {
+            return;
+        }
+        $difference = $reserved - max(0, $actual);
+        if ($difference > 0) {
+            $this->ledger->add($wid, $difference, null, 'Refund unused QuickCommerceAPI reserve');
+        } elseif ($difference < 0) {
+            $this->ledger->consume($wid, -$difference, 'Additional QuickCommerceAPI credits used');
+        }
     }
 
     private function save(PriceSource $source, CompetitorWatch $watch, string $platform, array $place, array $items): array

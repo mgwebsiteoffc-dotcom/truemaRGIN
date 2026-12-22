@@ -14,3 +14,6 @@ Schedule::command('digest:send')->dailyAt('8:00');
 
 // Competitor prices. Each watch has its own timing, so most hourly runs do little.
 Schedule::command('competitors:check')->hourly()->withoutOverlapping(60);
+
+// Recover missed subscription webhooks and expire completed API periods.
+Schedule::command('api-subscriptions:sync')->hourly()->withoutOverlapping(60);

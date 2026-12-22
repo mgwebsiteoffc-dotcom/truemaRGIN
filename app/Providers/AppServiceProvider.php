@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\ApiPricing;
 use App\Support\Competitors\PriceSources;
 use App\Support\Competitors\QuickCommerceApiSource;
 use App\Support\Competitors\SampleSource;
@@ -16,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Live competitor prices need a paid API key. Without one every brand sees sample prices.
         $this->app->bind(PriceSources::class, function () {
-            $key = (string) config('services.quickcommerce.key');
+            // The admin switch controls new API purchases, not existing dashboard access.
+            $key = app(ApiPricing::class)->apiKey(false);
 
             return new PriceSources(new SampleSource, $key === '' ? null : new QuickCommerceApiSource($key));
         });

@@ -29,7 +29,9 @@ class PriceSources
 
     public function isLive(string $wid): bool
     {
-        return $this->hasLive() && (self::isPaid($wid) || self::hasApiAccess($wid));
+        // A validated admin review may read the live source without a brand
+        // purchase. TokenAuth blocks every write during that review.
+        return $this->hasLive() && ($this->isAdminReview() || self::isPaid($wid) || self::hasApiAccess($wid));
     }
 
     /** True only when the separate API-credit ledger should pay for provider calls. */

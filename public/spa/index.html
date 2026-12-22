@@ -986,7 +986,7 @@ function cpRender(){
   var d=cp.data, note=document.getElementById('cpNotice');
   if(d.admin_review){
     note.classList.remove('hidden');
-    note.innerHTML='<b>Super-admin review mode.</b> No purchase is needed to view this brand. '+(d.live?'Saved live data is shown; paid checks are disabled for this review.':'Sample or saved data is shown; paid checks and changes are disabled for this review.');
+    note.innerHTML='<b>Super-admin review mode.</b> No purchase is needed to view this brand. '+(d.live?'Live data view is available; paid checks and changes are disabled for this review.':'Sample or saved data is shown; paid checks and changes are disabled for this review.');
   }else{
     note.classList.toggle('hidden', d.live);
     note.innerHTML='<b>These are sample prices, not real ones.</b> '+(d.live_available

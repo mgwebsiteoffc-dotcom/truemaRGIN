@@ -102,7 +102,7 @@ class CompetitorPricesTest extends TestCase
         $headers = ['Authorization' => 'Bearer '.$brandToken, 'X-Admin-Token' => $adminToken];
         $this->withHeaders($headers)->getJson('/api/competitors')
             ->assertOk()
-            ->assertJson(['admin_review' => true, 'live' => false, 'live_available' => true]);
+            ->assertJson(['admin_review' => true, 'live' => true, 'live_available' => true]);
 
         // Review may read existing data, but it cannot make a provider call or
         // change any brand record through the impersonated token.

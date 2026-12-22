@@ -38,8 +38,11 @@ class ApiBillingTest extends TestCase
 
     public function test_public_site_and_contact_are_separate_from_the_dashboard(): void
     {
+        $this->get('/')->assertOk()->assertSee('Know the price.')->assertDontSee('Quick Commerce Dashboard');
+        $this->get('/dashboard')->assertOk()->assertSee('Quick Commerce Dashboard');
         $this->get('/site')->assertOk()->assertSee('Use Cases');
         $this->get('/site/pricing')->assertOk()->assertSee('One-time API credit packs');
+        $this->get('/site/admin')->assertOk()->assertSee('Super-admin sign in');
         $this->get('/site/not-a-page')->assertNotFound();
 
         $plans = $this->getJson('/api/site/plans')->assertOk()->json();

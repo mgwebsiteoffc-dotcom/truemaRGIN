@@ -3,7 +3,15 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return response()->file(public_path('spa/index.html'), [
+    return response(file_get_contents(public_path('site/index.html')), 200, [
+        'Content-Type' => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-store',
+    ]);
+});
+
+// Keep the existing dashboard SPA available without making it the default.
+Route::get('/dashboard', function () {
+    return response(file_get_contents(public_path('spa/index.html')), 200, [
         'Content-Type' => 'text/html; charset=UTF-8',
         'Cache-Control' => 'no-store',
     ]);
@@ -26,7 +34,7 @@ Route::prefix('site')->group(function () {
     })->where(['page' => '[a-z-]+']);
 });
 
-// Any non-API path also serves the dashboard (single-page app).
+// Remaining non-API paths retain the dashboard fallback.
 // Unknown /api/* paths must never get the dashboard HTML.
 Route::get('/{path?}', function ($path = null) {
     if ($path && (str_starts_with($path, 'api/') || $path === 'api')) {

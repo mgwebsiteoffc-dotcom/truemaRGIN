@@ -29,13 +29,25 @@ class PriceSources
 
     public function isLive(string $wid): bool
     {
-        return $this->hasLive() && (self::isPaid($wid) || self::hasApiAccess($wid));
+        return $this->hasLive() && ($this->isAdminReview() || self::isPaid($wid) || self::hasApiAccess($wid));
     }
 
     /** True only when the separate API-credit ledger should pay for provider calls. */
     public function usesApiCredits(string $wid): bool
     {
+        // Admin review may read existing live data, but never consumes the
+        // brand's API ledger or creates a provider charge by itself.
+        if ($this->isAdminReview()) {
+            return false;
+        }
+
         return $this->isLive($wid) && self::hasApiAccess($wid);
+    }
+
+    /** Validated by TokenAuth when an admin token accompanies a brand token. */
+    public function isAdminReview(): bool
+    {
+        return (bool) request()->attributes->get('admin_uid');
     }
 
     public function hasLive(): bool

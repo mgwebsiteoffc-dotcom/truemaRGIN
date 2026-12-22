@@ -84,6 +84,36 @@ class CompetitorPricesTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_superadmin_review_needs_no_purchase_but_cannot_run_paid_checks(): void
+    {
+        $brand = $this->brand(['payment' => null]);
+        $watch = $this->watch($brand);
+        $admin = User::create(['id' => (string) Str::uuid(), 'email' => 'review@x.in', 'password_hash' => 'x', 'name' => 'Review Admin', 'is_admin' => 1]);
+        $brandToken = app(AuthController::class)->makeToken($brand->user_id);
+        $adminToken = app(AuthController::class)->makeToken($admin->id);
+
+        // The brand's own token still has the normal payment gate.
+        $this->as($brand)->getJson('/api/competitors')
+            ->assertOk()
+            ->assertJson(['admin_review' => false, 'live' => false, 'live_available' => true]);
+        $this->withHeader('X-Admin-Token', 'not-a-valid-admin-token')->getJson('/api/competitors')
+            ->assertJson(['admin_review' => false, 'live' => false]);
+
+        $headers = ['Authorization' => 'Bearer '.$brandToken, 'X-Admin-Token' => $adminToken];
+        $this->withHeaders($headers)->getJson('/api/competitors')
+            ->assertOk()
+            ->assertJson(['admin_review' => true, 'live' => true, 'live_available' => true]);
+
+        // Review may read saved/live data, but it must not make a provider call.
+        $this->withHeaders($headers)->postJson("/api/competitors/watches/{$watch['id']}/check", $watch['pairs'][0])
+            ->assertOk()
+            ->assertJson(['ok' => false]);
+        Http::assertNothingSent();
+
+        $this->withHeader('X-Admin-Token', '')->getJson('/api/competitors')
+            ->assertJson(['admin_review' => false, 'live' => false]);
+    }
+
     public function test_without_a_key_everyone_sees_sample_prices(): void
     {
         config(['services.quickcommerce.key' => null]);

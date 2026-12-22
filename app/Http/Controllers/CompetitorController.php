@@ -70,6 +70,7 @@ class CompetitorController extends Controller
         return response()->json([
             'live' => $this->sources->isLive($wid),
             'live_available' => $this->sources->hasLive(),
+            'admin_review' => $this->sources->isAdminReview(),
             'usage' => $this->tracker->usage($wid) + ['needed' => $rows->sum('checks_a_month')],
             'cheaper_count' => count(array_filter($advice, fn ($a) => $a['rival_is_cheaper'])),
             'cuts_7_days' => $this->report->priceCuts($wid, now()->subDays(7)),

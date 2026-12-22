@@ -139,6 +139,31 @@ class ApiBillingTest extends TestCase
         $this->as($brand)->postJson('/api/api-billing/checkout', ['plan_id' => $plan->id])->assertStatus(409);
     }
 
+    public function test_superadmin_impersonation_is_read_only_for_api_billing(): void
+    {
+        $brand = $this->brand();
+        $admin = $this->admin();
+        $brandToken = app(AuthController::class)->makeToken($brand->user_id);
+        $adminToken = app(AuthController::class)->makeToken($admin->id);
+        $plan = ApiPlan::where('kind', 'credit_pack')->firstOrFail();
+
+        $reviewHeaders = ['Authorization' => 'Bearer '.$brandToken, 'X-Admin-Token' => $adminToken];
+        $this->withHeaders($reviewHeaders)->getJson('/api/api-billing')
+            ->assertOk()
+            ->assertJson(['admin_review' => true, 'brand_name' => $brand->brand_name]);
+
+        // A forged role header cannot grant review or hide the brand payment gate.
+        $this->as($brand)->withHeader('X-Admin-Token', 'invalid')->getJson('/api/api-billing')
+            ->assertJson(['admin_review' => false]);
+
+        $this->withHeaders($reviewHeaders)->postJson('/api/api-billing/checkout', ['plan_id' => $plan->id])
+            ->assertStatus(403)
+            ->assertJson(['error' => 'Admin review cannot create API purchases. Use the brand account for checkout.']);
+        $this->withHeaders($reviewHeaders)->postJson('/api/api-billing/verify', [])
+            ->assertStatus(403);
+        $this->assertSame(0, ApiPurchase::count());
+    }
+
     public function test_admin_manages_provider_and_plans_without_exposing_the_key(): void
     {
         $brand = $this->brand();

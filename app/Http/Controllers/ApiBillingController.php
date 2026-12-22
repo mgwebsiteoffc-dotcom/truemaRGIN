@@ -48,6 +48,7 @@ class ApiBillingController extends Controller
             'subscriptions' => $this->ownSubscriptions($wid),
             'api_credit_balance' => $this->ledger->balance($wid),
             'api_credit_transactions' => ApiCreditTransaction::where('workspace_id', $wid)->latest('created_at')->limit(20)->get(),
+            'admin_review' => (bool) $request->attributes->get('admin_uid'),
             'demo_mode' => self::demoMode(),
             'razorpay_key_id' => config('services.razorpay.key_id') ?: 'rzp_test_demo',
         ]);
@@ -55,6 +56,10 @@ class ApiBillingController extends Controller
 
     public function checkout(Request $request): JsonResponse
     {
+        if ($request->attributes->get('admin_uid')) {
+            return response()->json(['error' => 'Admin review cannot create API purchases. Use the brand account for checkout.'], 403);
+        }
+
         $data = $request->validate(['plan_id' => 'required|string']);
         $plan = ApiPlan::where('id', $data['plan_id'])->where('active', true)->first();
         if (! $plan) {
@@ -171,6 +176,10 @@ class ApiBillingController extends Controller
 
     public function verify(Request $request): JsonResponse
     {
+        if ($request->attributes->get('admin_uid')) {
+            return response()->json(['error' => 'Admin review cannot verify API purchases. Use the brand account for checkout.'], 403);
+        }
+
         $data = $request->validate([
             'purchase_id' => 'required|string',
             'razorpay_order_id' => 'nullable|string',

@@ -19,6 +19,9 @@ class ApiIntegrationController extends Controller
     public function resolve(Request $request): JsonResponse
     {
         $wid = $this->requireWorkspace($request);
+        if ($this->sources->isAdminReview()) {
+            return response()->json(['error' => 'Admin review cannot make paid API resolver calls. Ask the brand to purchase access.'], 403);
+        }
         if (Workspace::where('id', $wid)->value('plan_status') === 'suspended') {
             return response()->json(['error' => 'Your account is suspended'], 403);
         }

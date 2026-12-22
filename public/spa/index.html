@@ -593,6 +593,11 @@ async function api(path, opts){
     opts.headers = opts.headers || {};
     opts.headers["Authorization"] = "Bearer " + token;
   }
+  var adminToken = localStorage.getItem("tm_admin_token");
+  if(adminToken && localStorage.getItem("tm_impersonating")){
+    opts.headers = opts.headers || {};
+    opts.headers["X-Admin-Token"] = adminToken;
+  }
   var res = await fetch(path, opts);
   var data = await res.json().catch(function(){ return {}; });
   if(res.status===401){
@@ -656,6 +661,9 @@ function showApp(show){
 function isAdminSession(){
   if(localStorage.getItem("tm_admin")==="1") return true;
   return !!localStorage.getItem("tm_admin_token");
+}
+function isImpersonating(){
+  return !!(localStorage.getItem("tm_admin_token") && localStorage.getItem("tm_impersonating"));
 }
 function enterApp(d){
   if(d && d.token){ localStorage.setItem("tm_token", d.token); }
@@ -976,10 +984,15 @@ function cpTime(iso){
 }
 function cpRender(){
   var d=cp.data, note=document.getElementById('cpNotice');
-  note.classList.toggle('hidden', d.live);
-  note.innerHTML='<b>These are sample prices, not real ones.</b> '+(d.live_available
-    ? 'Live prices start when you choose a plan. <button class="btn small" onclick="showView(\'billing\')">See Plans</button>'
-    : 'You can try everything on this page. Live prices are not switched on yet.');
+  if(d.admin_review){
+    note.classList.remove('hidden');
+    note.innerHTML='<b>Super-admin review mode.</b> No purchase is needed to view this brand. '+(d.live?'Saved live data is shown; paid checks are disabled for this review.':'Sample or saved data is shown because live provider access is not configured; paid checks are disabled for this review.');
+  }else{
+    note.classList.toggle('hidden', d.live);
+    note.innerHTML='<b>These are sample prices, not real ones.</b> '+(d.live_available
+      ? 'Live prices start when you choose a plan. <button class="btn small" onclick="showView(\'billing\')">See Plans</button>'
+      : 'You can try everything on this page. Live prices are not switched on yet.');
+  }
   document.getElementById('cpResults').classList.toggle('hidden', !d.watches.length);
   document.getElementById('cpAdviceCard').classList.toggle('hidden', !d.advice.length);
 
@@ -1062,11 +1075,13 @@ async function cpRemove(id){
   }catch(e){ toast(e.message); }
 }
 function cpCheckNow(id){
+  if(cp.data.admin_review){ cpStatus('Admin review cannot run paid price checks. Ask the brand to run this check.', true); return; }
   var w=cp.data.watches.filter(function(x){ return x.id===id; })[0];
   cpRun(id, w.pairs);
 }
 // One app and one area per call, so the page can show progress and no call runs long.
 async function cpRun(id, pairs){
+  if(cp.data.admin_review){ cpStatus('Admin review cannot run paid price checks. Ask the brand to run this check.', true); return; }
   if(cp.busy){ toast('Please wait for the running check'); return; }
   if(!pairs.length){ cpStatus('Your plan does not include this app any more. Upgrade to check it again.', true); return; }
   cp.busy=true;
@@ -1142,6 +1157,7 @@ function cpPlaces(){
 async function cpLoadCategories(){
   var box=document.getElementById('cpCategory'), p=cpPlaces()[0], want=cp.apps[0]+p.pincode;
   if(cp.kind!=='category'||cp.catFor===want) return;   // same list, keep what was chosen
+  if(cp.data.admin_review){ box.innerHTML='<option value="">Admin review: new category lookup disabled</option>'; return; }
   cp.catFor=want;
   box.innerHTML='<option value="">Loading categories...</option>';
   try{
@@ -1152,6 +1168,7 @@ async function cpLoadCategories(){
 }
 function cpCost(){
   var d=cp.data, every=+document.getElementById('cpEvery').value;
+  if(d.admin_review){ document.getElementById('cpCost').textContent='Admin review: paid checks and category lookups are disabled; no credits will be used.'; return; }
   var need=Math.ceil(cp.apps.length*cp.areas.length*d.form.cost[cp.kind]*720/every);
   document.getElementById('cpCost').textContent='Uses about '+need.toLocaleString('en-IN')+' of your '+d.usage.limit.toLocaleString('en-IN')+' price checks a month.'+
     (d.usage.needed+need>d.usage.limit?' With what you already watch, that is more than your plan has.':'');
@@ -1174,9 +1191,15 @@ async function cpAdd(){
   btn.disabled=false;
 }
 async function updatePlanBadge(){
+  if(isImpersonating()){ document.getElementById('planBadge').textContent='Admin review'; return; }
   try{ var d=await api("/api/billing/status"); document.getElementById('planBadge').textContent="Plan: "+d.plan_name; }catch(e){}
 }
 async function loadBilling(){
+  if(isImpersonating()){
+    document.getElementById('billingStatus').innerHTML='<div class="login-ok">Super-admin review mode: no purchase is required to view this brand. Use <b>All Brands</b> in the admin panel to change its plan or billing status.</div>';
+    document.getElementById('planCards').innerHTML='<p class="sub">Purchase controls are hidden during admin review. Paid checkout remains available to the brand through its own account.</p>';
+    return;
+  }
   try{
     var st=await api("/api/billing/status");
     var pl=await api("/api/billing/plans");
@@ -1460,6 +1483,7 @@ async function loadDigestLogs(){
   if(window.__inApp){ return; }          // already logged in this session
   if(!token){ return; }                   // nothing to restore
   var hdr = {headers:{"Authorization":"Bearer "+token}};
+  if(isImpersonating()){ hdr.headers["X-Admin-Token"]=localStorage.getItem("tm_admin_token"); }
   var d = await fetch("/api/auth/me", hdr).then(function(r){ return r.json(); }).catch(function(){ return {}; });
   if(d.logged_in){ enterApp(d); return; }
   // Some hosts strip/deny cookies; try a protected call with the stored token.

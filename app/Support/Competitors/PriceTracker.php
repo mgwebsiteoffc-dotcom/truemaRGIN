@@ -130,6 +130,10 @@ class PriceTracker
      */
     public function check(CompetitorWatch $watch, string $platform, array $place): array
     {
+        if ($this->sources->isAdminReview()) {
+            throw new PriceSourceException('Admin review cannot run paid price checks. Ask the brand to run this check.');
+        }
+
         if (! $this->withinLimit($watch->workspace_id, $watch->kind)) {
             throw $this->limitException($watch->workspace_id);
         }
@@ -185,6 +189,9 @@ class PriceTracker
         $key = "price-categories:{$source->name()}:{$platform}:{$place['pincode']}";
         if ($cached = Cache::get($key)) {
             return $cached;
+        }
+        if ($this->sources->isAdminReview()) {
+            throw new PriceSourceException('Admin review cannot fetch new categories. Ask the brand to run this lookup.');
         }
         if (! $this->withinLimit($wid, 'product')) {
             throw $this->limitException($wid);

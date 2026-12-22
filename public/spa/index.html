@@ -1341,15 +1341,39 @@ async function showAdminBrand(id){
   try{
     var b=await adminApi("/api/admin/brand/"+id);
     var box=document.getElementById('adminDetail');
+    var c=b.price_credits||{used:0,limit:0,plan_limit:0,custom_limit:false};
+    var history=(b.credit_adjustments||[]).map(function(a){
+      return '<div style="border-top:1px solid #E2E8F0;padding:8px 0;font-size:12px"><b>'+(a.amount>0?'+':'')+esc(a.amount)+'</b> credits: '+esc(a.previous_limit)+' → '+esc(a.new_limit)+'<br>'+esc(a.reason)+' · '+esc(a.created_at)+'</div>';
+    }).join('');
     box.classList.remove('hidden');
-    box.innerHTML='<h2>'+b.brand_name+'</h2><p class="sub">Owner: '+b.owner_name+' ('+b.email+') - Joined '+b.created_at+'</p>'+
+    box.innerHTML='<h2>'+esc(b.brand_name)+'</h2><p class="sub">Owner: '+esc(b.owner_name)+' ('+esc(b.email)+') - Joined '+esc(b.created_at)+'</p>'+
       '<div class="kpi-grid">'+
-      '<div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-value">'+b.plan+'</div><div class="kpi-sub">'+b.plan_status+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Stores</div><div class="kpi-value">'+b.stores+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Products</div><div class="kpi-value">'+b.products+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Payouts</div><div class="kpi-value">'+b.payouts+'</div></div></div>'+
-      '<p style="font-size:13px;color:#64748B">Payment ids: '+((b.subscription&&b.subscription.razorpay_payment_id)||"none")+'</p>';
+      '<div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-value">'+esc(b.plan)+'</div><div class="kpi-sub">'+esc(b.plan_status)+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Stores</div><div class="kpi-value">'+esc(b.stores)+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Products</div><div class="kpi-value">'+esc(b.products)+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Payouts</div><div class="kpi-value">'+esc(b.payouts)+'</div></div></div>'+
+      '<div style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-top:14px">'+
+      '<h3 style="margin:0 0 6px">Price credits</h3>'+
+      '<p style="font-size:13px;color:#475569">Used <b>'+esc(c.used)+'</b> of <b>'+esc(c.limit)+'</b> credits this month. Plan limit: '+esc(c.plan_limit)+(c.custom_limit?' · <span style="color:#7C2D12">Admin override</span>':'')+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<input id="adminCreditAmount" type="number" step="1" placeholder="Add 100 or deduct 50" style="flex:1;min-width:180px;padding:10px;border:1px solid #E2E8F0;border-radius:10px">'+
+      '<input id="adminCreditReason" placeholder="Reason for this change" style="flex:2;min-width:180px;padding:10px;border:1px solid #E2E8F0;border-radius:10px">'+
+      '<button class="btn small primary" onclick="adjustAdminCredits(\''+b.id+'\')">Save credit change</button></div>'+
+      '<p style="font-size:12px;color:#64748B;margin-top:8px">Positive adds credits; negative deducts. The allowance cannot go below credits already used. This does not change the provider\'s external balance.</p>'+
+      (history ? '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px">Recent credit changes</summary>'+history+'</details>' : '')+
+      '</div>'+
+      '<p style="font-size:13px;color:#64748B;margin-top:12px">Payment ids: '+esc((b.subscription&&b.subscription.razorpay_payment_id)||"none")+'</p>';
     try{ box.scrollIntoView({behavior:'smooth'}); }catch(e){}
+  }catch(e){ toast(e.message); }
+}
+async function adjustAdminCredits(id){
+  var amount=Number(document.getElementById('adminCreditAmount').value);
+  var reason=document.getElementById('adminCreditReason').value.trim();
+  if(!Number.isInteger(amount)||amount===0){ toast('Enter a whole number of credits to add or deduct.'); return; }
+  if(!reason){ toast('Add a reason for this credit change.'); return; }
+  try{
+    var d=await adminApi("/api/admin/brand/"+id+"/credits",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:amount,reason:reason})});
+    toast(d.message); await showAdminBrand(id); loadAdminBrands();
   }catch(e){ toast(e.message); }
 }
 async function setAdminPlan(id, plan){

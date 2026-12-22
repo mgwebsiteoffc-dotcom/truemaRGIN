@@ -551,6 +551,35 @@ CREATE TABLE `price_checks` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
+-- Table `price_credit_accounts`
+--
+DROP TABLE IF EXISTS `price_credit_adjustments`;
+DROP TABLE IF EXISTS `price_credit_accounts`;
+CREATE TABLE `price_credit_accounts` (
+  `workspace_id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `credit_limit` INT UNSIGNED NOT NULL,
+  `updated_by` VARCHAR(36) NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `price_credit_adjustments`
+--
+CREATE TABLE `price_credit_adjustments` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `admin_user_id` VARCHAR(36) NULL DEFAULT NULL,
+  `amount` INT NOT NULL,
+  `previous_limit` INT UNSIGNED NOT NULL,
+  `new_limit` INT UNSIGNED NOT NULL,
+  `reason` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `price_credit_adjustments_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
 -- Table `migrations`
 --
 DROP TABLE IF EXISTS `migrations`;
@@ -568,4 +597,5 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
   (4, '2025_12_17_000000_create_truemargin_tables', 1),
   (5, '2025_12_18_000000_add_is_admin_to_users_table', 1),
   (6, '2026_12_22_000000_create_missing_cache_and_queue_tables', 1),
-  (7, '2026_12_22_000001_create_competitor_price_tables', 1);
+  (7, '2026_12_22_000001_create_competitor_price_tables', 1),
+  (8, '2026_12_22_000002_create_price_credit_tables', 1);

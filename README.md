@@ -32,7 +32,7 @@ demo@truemargin.in  /  demo123
 
 Two ways, both documented in `HOSTINGER-LARAVEL-DEPLOY.md`:
 
-- **`truemargin-mysql.sql`** — ready-made MySQL database (25 tables + demo brand data, with the
+- **`truemargin-mysql.sql`** — ready-made MySQL database (27 tables + demo brand data, with the
   migrations marked as run). Import it in phpMyAdmin. No terminal needed. New sites only: it
   replaces everything.
 - **`php artisan migrate --seed --force`** — builds the same thing from

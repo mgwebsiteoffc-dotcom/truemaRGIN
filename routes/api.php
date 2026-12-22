@@ -70,11 +70,10 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/brand/{id}', [SuperadminController::class, 'brand']);
     Route::post('/admin/brand/{id}/impersonate', [SuperadminController::class, 'impersonate']);
     Route::post('/admin/brand/{id}/plan', [SuperadminController::class, 'setPlan']);
+    Route::post('/admin/brand/{id}/credits', [SuperadminController::class, 'adjustCredits']);
     Route::post('/admin/brand/{id}/status', [SuperadminController::class, 'setStatus']);
 });
 
 // Called while impersonating a brand, so the bearer token belongs to the
 // brand - the admin's own token travels in X-Admin-Token instead.
 Route::post('/admin/leave', [SuperadminController::class, 'leave']);
-
-

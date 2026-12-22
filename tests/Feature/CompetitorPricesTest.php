@@ -10,6 +10,8 @@ use App\Models\CompetitorPrice;
 use App\Models\CompetitorProduct;
 use App\Models\DigestLog;
 use App\Models\PriceCheck;
+use App\Models\PriceCreditAccount;
+use App\Models\PriceCreditAdjustment;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\Subscription;
@@ -112,6 +114,63 @@ class CompetitorPricesTest extends TestCase
         $this->as($brand)->postJson('/api/billing/verify', ['plan' => 'scale', 'payment_id' => 'pay_RealLooking1'])->assertOk();
 
         $this->as($brand)->getJson('/api/competitors')->assertJson(['live' => false]);
+    }
+
+    public function test_superadmin_can_add_and_deduct_a_brands_price_credit_allowance(): void
+    {
+        $brand = $this->brand();
+        $admin = User::create(['id' => (string) Str::uuid(), 'email' => 'credits@x.in', 'password_hash' => 'x', 'name' => 'Credits', 'is_admin' => 1]);
+        $token = app(AuthController::class)->makeToken($admin->id);
+
+        $this->withToken($token)->postJson("/api/admin/brand/{$brand->id}/credits", ['amount' => 100, 'reason' => 'Bank transfer'])->assertOk()->assertJson([
+            'usage' => ['used' => 0, 'limit' => 2100, 'plan_limit' => 2000, 'custom_limit' => true],
+        ]);
+        $this->assertSame(2100, PriceCreditAccount::where('workspace_id', $brand->id)->value('credit_limit'));
+
+        $this->withToken($token)->postJson("/api/admin/brand/{$brand->id}/credits", ['amount' => -50, 'reason' => 'Correction'])->assertOk()->assertJson([
+            'usage' => ['limit' => 2050],
+        ]);
+
+        $adjustment = PriceCreditAdjustment::where('reason', 'Correction')->first();
+        $this->assertSame(-50, $adjustment->amount);
+        $this->assertSame(2100, $adjustment->previous_limit);
+        $this->assertSame(2050, $adjustment->new_limit);
+        $this->assertSame($admin->id, $adjustment->admin_user_id);
+    }
+
+    public function test_admin_credit_allowance_is_enforced_by_price_checks(): void
+    {
+        $brand = $this->brand();
+        $watch = $this->watch($brand);
+        PriceCreditAccount::create(['workspace_id' => $brand->id, 'credit_limit' => 0]);
+
+        $this->check($brand, $watch)->assertJson(['ok' => false, 'error' => 'All price checks in your plan are used for this month.']);
+        Http::assertNothingSent();
+
+        $admin = User::create(['id' => (string) Str::uuid(), 'email' => 'credits2@x.in', 'password_hash' => 'x', 'name' => 'Credits', 'is_admin' => 1]);
+        $this->withToken(app(AuthController::class)->makeToken($admin->id))->postJson("/api/admin/brand/{$brand->id}/credits", ['amount' => 1, 'reason' => 'One check'])->assertOk();
+        Http::fake(['*' => Http::response($this->found([$this->rival(429)]))]);
+        $this->check($brand, $watch)->assertJson(['ok' => true]);
+        $this->assertSame(1, (int) PriceCheck::where('workspace_id', $brand->id)->sum('credits_used'));
+    }
+
+    public function test_credit_adjustments_are_validated_and_admin_only(): void
+    {
+        $brand = $this->brand();
+        PriceCheck::create([
+            'workspace_id' => $brand->id, 'platform' => 'Blinkit', 'pincode' => '201014', 'source' => 'quickcommerceapi',
+            'status' => 'ok', 'credits_used' => 5, 'checked_at' => now(),
+        ]);
+        PriceCreditAccount::create(['workspace_id' => $brand->id, 'credit_limit' => 10]);
+        $admin = User::create(['id' => (string) Str::uuid(), 'email' => 'credits3@x.in', 'password_hash' => 'x', 'name' => 'Credits', 'is_admin' => 1]);
+        $token = app(AuthController::class)->makeToken($admin->id);
+
+        $this->withToken($token)->postJson("/api/admin/brand/{$brand->id}/credits", ['amount' => -6, 'reason' => 'Too much'])->assertStatus(400);
+        $this->assertSame(10, PriceCreditAccount::where('workspace_id', $brand->id)->value('credit_limit'));
+        $this->assertSame(0, PriceCreditAdjustment::count());
+
+        $this->withToken($token)->postJson("/api/admin/brand/{$brand->id}/credits", ['amount' => 0, 'reason' => 'No change'])->assertStatus(400);
+        $this->as($brand)->postJson("/api/admin/brand/{$brand->id}/credits", ['amount' => 10, 'reason' => 'Not admin'])->assertForbidden();
     }
 
     // ---- history and alerts ----------------------------------------------

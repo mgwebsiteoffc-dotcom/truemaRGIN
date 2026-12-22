@@ -164,9 +164,10 @@ automatically, so a zip extract that drops empty folders cannot break the site.
 4. Clear old caches: `php artisan optimize:clear`. Without SSH, delete `config.php` and
    `routes-v7.php` from `bootstrap/cache/` if they are there.
 
-The update of 22 December 2026 adds nine tables and changes nothing else: five that Laravel needs
+The update of 22 December 2026 adds eleven tables and changes nothing else: five that Laravel needs
 but the first version of `truemargin-mysql.sql` left out (`cache`, `cache_locks`, `jobs`,
-`job_batches`, `failed_jobs`), and four for competitor prices.
+`job_batches`, `failed_jobs`), four for competitor prices, and two for super-admin price-credit
+allowances and their audit history.
 
 ### Permissions
 
@@ -222,6 +223,9 @@ shows every brand with its plan, stores, sales, money kept and open alerts, and 
 - **Suspend / Activate** — a suspended brand sees a "your account is suspended" screen and
   cannot use the dashboard. Their data is not deleted.
 - **Search and filter** by name, owner, email or plan, and open full details per brand.
+- **Price credits** — open a brand's details and add or deduct a monthly price-check allowance.
+  Every change records the admin, reason, previous limit and new limit. An override does not
+  change QuickCommerceAPI's external account balance.
 
 Only accounts with `is_admin = 1` can reach the admin panel; a normal brand login is refused.
 Change the admin password in the `users` table (`password_hash` = SHA-256 of the new
@@ -310,7 +314,8 @@ admin panel.
 
 **What a check uses.** One product on one app in one area is 1 credit. A category reads up to 50
 products and is up to 5 credits. Each plan has a monthly limit: Starter 500, Pro 2,000, Scale 8,000.
-Change them under `price_checks` in `app/Support/TrueMargin.php`.
+Change the defaults under `price_checks` in `app/Support/TrueMargin.php`, or use **Admin → Brand
+ details → Price credits** for a per-brand override. The scheduled checker enforces the override.
 
 ```bash
 php artisan competitors:check            # normal run, only what is due

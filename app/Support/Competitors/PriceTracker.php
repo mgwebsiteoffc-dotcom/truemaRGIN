@@ -7,6 +7,7 @@ use App\Models\CompetitorPrice;
 use App\Models\CompetitorProduct;
 use App\Models\CompetitorWatch;
 use App\Models\PriceCheck;
+use App\Models\PriceCreditAccount;
 use App\Models\Workspace;
 use App\Support\TrueMargin;
 use Illuminate\Support\Facades\Cache;
@@ -42,12 +43,17 @@ class PriceTracker
 
     public function __construct(private PriceSources $sources, private CompetitorReport $report) {}
 
-    /** Checks used this month and how many the plan includes. */
+    /** Checks used this month and the effective allowance, including an admin override. */
     public function usage(string $wid): array
     {
+        $planLimit = TrueMargin::PLANS[TrueMargin::getPlan($wid)]['price_checks'];
+        $customLimit = PriceCreditAccount::where('workspace_id', $wid)->value('credit_limit');
+
         return [
             'used' => (int) PriceCheck::where('workspace_id', $wid)->where('checked_at', '>=', now()->startOfMonth())->sum('credits_used'),
-            'limit' => TrueMargin::PLANS[TrueMargin::getPlan($wid)]['price_checks'],
+            'limit' => $customLimit === null ? $planLimit : (int) $customLimit,
+            'plan_limit' => $planLimit,
+            'custom_limit' => $customLimit !== null,
         ];
     }
 

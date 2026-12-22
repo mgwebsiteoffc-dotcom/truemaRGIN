@@ -136,6 +136,28 @@ CREATE TABLE IF NOT EXISTS `price_checks` (
   KEY `price_checks_watch_id_platform_pincode_index` (`watch_id`, `platform`, `pincode`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Superadmin-managed monthly price-check allowances and their audit history
+CREATE TABLE IF NOT EXISTS `price_credit_accounts` (
+  `workspace_id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `credit_limit` INT UNSIGNED NOT NULL,
+  `updated_by` VARCHAR(36) NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `price_credit_adjustments` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `admin_user_id` VARCHAR(36) NULL DEFAULT NULL,
+  `amount` INT NOT NULL,
+  `previous_limit` INT UNSIGNED NOT NULL,
+  `new_limit` INT UNSIGNED NOT NULL,
+  `reason` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `price_credit_adjustments_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Tell Laravel these are done, so a later `php artisan migrate` skips them
 INSERT INTO `migrations` (`migration`, `batch`)
   SELECT '2026_12_22_000000_create_missing_cache_and_queue_tables', 2 FROM DUAL
@@ -143,3 +165,6 @@ INSERT INTO `migrations` (`migration`, `batch`)
 INSERT INTO `migrations` (`migration`, `batch`)
   SELECT '2026_12_22_000001_create_competitor_price_tables', 2 FROM DUAL
   WHERE NOT EXISTS (SELECT 1 FROM `migrations` WHERE `migration` = '2026_12_22_000001_create_competitor_price_tables');
+INSERT INTO `migrations` (`migration`, `batch`)
+  SELECT '2026_12_22_000002_create_price_credit_tables', 2 FROM DUAL
+  WHERE NOT EXISTS (SELECT 1 FROM `migrations` WHERE `migration` = '2026_12_22_000002_create_price_credit_tables');

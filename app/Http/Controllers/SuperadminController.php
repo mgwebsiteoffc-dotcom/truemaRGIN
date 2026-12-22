@@ -7,18 +7,27 @@ use App\Models\Alert;
 use App\Models\ChargeEntry;
 use App\Models\DigestLog;
 use App\Models\ImportJob;
+use App\Models\Payout;
+use App\Models\PriceCreditAccount;
+use App\Models\PriceCreditAdjustment;
+use App\Models\Product;
 use App\Models\Store;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\Competitors\PriceSources;
+use App\Support\Competitors\PriceTracker;
 use App\Support\TrueMargin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class SuperadminController extends Controller
 {
+    public function __construct(private PriceTracker $tracker) {}
+
     /**
      * Admin login. The same email/password box as a brand owner, but the
      * account must have is_admin = 1.
@@ -29,7 +38,7 @@ class SuperadminController extends Controller
         $pw = (string) $request->input('password', '');
 
         $user = User::where('email', $email)->first();
-        if (!$user || !hash_equals((string) $user->password_hash, hash('sha256', $pw))) {
+        if (! $user || ! hash_equals((string) $user->password_hash, hash('sha256', $pw))) {
             return response()->json(['error' => 'Wrong email or password'], 401);
         }
         if ((int) $user->is_admin !== 1) {
@@ -111,6 +120,7 @@ class SuperadminController extends Controller
                     'per100' => $sales ? round($kept / $sales * 100, 1) : 0,
                     'created_at' => optional($ws->created_at)->toDateString(),
                     'last_login' => $ws->user?->updated_at?->toDateTimeString(),
+                    'price_credits' => $this->tracker->usage($ws->id),
                 ];
             });
 
@@ -132,7 +142,7 @@ class SuperadminController extends Controller
     public function brand(Request $request, string $id): JsonResponse
     {
         $ws = Workspace::find($id);
-        if (!$ws) {
+        if (! $ws) {
             return response()->json(['error' => 'Brand not found'], 404);
         }
         $user = User::find($ws->user_id);
@@ -147,9 +157,12 @@ class SuperadminController extends Controller
             'plan_status' => $ws->plan_status ?? 'active',
             'subscription' => $sub?->toArray(),
             'stores' => Store::where('workspace_id', $id)->count(),
-            'products' => \App\Models\Product::where('workspace_id', $id)->count(),
-            'payouts' => \App\Models\Payout::where('workspace_id', $id)->count(),
+            'products' => Product::where('workspace_id', $id)->count(),
+            'payouts' => Payout::where('workspace_id', $id)->count(),
             'created_at' => optional($ws->created_at)->toDateTimeString(),
+            'price_credits' => $this->tracker->usage($id),
+            'credit_adjustments' => PriceCreditAdjustment::where('workspace_id', $id)
+                ->latest('created_at')->limit(10)->get(),
         ]);
     }
 
@@ -160,11 +173,11 @@ class SuperadminController extends Controller
     public function impersonate(Request $request, string $id): JsonResponse
     {
         $ws = Workspace::find($id);
-        if (!$ws) {
+        if (! $ws) {
             return response()->json(['error' => 'Brand not found'], 404);
         }
         $user = User::find($ws->user_id);
-        if (!$user) {
+        if (! $user) {
             return response()->json(['error' => 'This brand has no login account'], 404);
         }
         if ($ws->plan_status === 'suspended') {
@@ -185,11 +198,11 @@ class SuperadminController extends Controller
     public function setPlan(Request $request, string $id): JsonResponse
     {
         $plan = (string) $request->input('plan', '');
-        if (!array_key_exists($plan, TrueMargin::PLANS)) {
+        if (! array_key_exists($plan, TrueMargin::PLANS)) {
             return response()->json(['error' => 'Invalid plan'], 400);
         }
         $ws = Workspace::find($id);
-        if (!$ws) {
+        if (! $ws) {
             return response()->json(['error' => 'Brand not found'], 404);
         }
 
@@ -197,23 +210,81 @@ class SuperadminController extends Controller
         $sub->plan = $plan;
         $sub->status = $ws->plan_status ?? 'active';
         // A plan given by the admin counts as paid, e.g. after a bank transfer.
-        if (!PriceSources::isPaid($id)) {
+        if (! PriceSources::isPaid($id)) {
             $sub->razorpay_payment_id = 'set_by_admin';
         }
         $sub->save();
         $ws->update(['plan' => $plan]);
 
-        return response()->json(['ok' => true, 'message' => 'Plan changed to ' . TrueMargin::PLANS[$plan]['name'] . ' for ' . $ws->brand_name]);
+        return response()->json(['ok' => true, 'message' => 'Plan changed to '.TrueMargin::PLANS[$plan]['name'].' for '.$ws->brand_name]);
+    }
+
+    /**
+     * Change a brand's monthly price-check allowance. This is an internal
+     * allowance, not a balance on QuickCommerceAPI's external account.
+     */
+    public function adjustCredits(Request $request, string $id): JsonResponse
+    {
+        $ws = Workspace::find($id);
+        if (! $ws) {
+            return response()->json(['error' => 'Brand not found'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'amount' => ['required', 'integer', 'between:-1000000,1000000', 'not_in:0'],
+            'reason' => 'required|string|max:255',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()->first()], 400);
+        }
+
+        $amount = (int) $request->input('amount');
+        $usage = $this->tracker->usage($id);
+        $newLimit = $usage['limit'] + $amount;
+
+        if ($newLimit < $usage['used']) {
+            return response()->json([
+                'error' => 'The allowance cannot be below the '.$usage['used'].' credits already used this month.',
+            ], 400);
+        }
+        if ($newLimit < 0) {
+            return response()->json(['error' => 'The credit allowance cannot be negative.'], 400);
+        }
+
+        $adminId = (string) $request->attributes->get('uid');
+        $reason = trim((string) $request->input('reason'));
+
+        DB::transaction(function () use ($id, $amount, $usage, $newLimit, $adminId, $reason) {
+            PriceCreditAccount::updateOrCreate(
+                ['workspace_id' => $id],
+                ['credit_limit' => $newLimit, 'updated_by' => $adminId]
+            );
+            PriceCreditAdjustment::create([
+                'id' => (string) Str::uuid(),
+                'workspace_id' => $id,
+                'admin_user_id' => $adminId,
+                'amount' => $amount,
+                'previous_limit' => $usage['limit'],
+                'new_limit' => $newLimit,
+                'reason' => $reason,
+            ]);
+        });
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Price credit allowance changed to '.number_format($newLimit).' for '.$ws->brand_name,
+            'usage' => $this->tracker->usage($id),
+        ]);
     }
 
     public function setStatus(Request $request, string $id): JsonResponse
     {
         $status = (string) $request->input('status', '');
-        if (!in_array($status, ['active', 'suspended'], true)) {
+        if (! in_array($status, ['active', 'suspended'], true)) {
             return response()->json(['error' => 'Invalid status'], 400);
         }
         $ws = Workspace::find($id);
-        if (!$ws) {
+        if (! $ws) {
             return response()->json(['error' => 'Brand not found'], 404);
         }
 
@@ -224,7 +295,7 @@ class SuperadminController extends Controller
         // billing page reads this same field.
         Subscription::where('workspace_id', $id)->update(['status' => $status]);
 
-        return response()->json(['ok' => true, 'message' => $ws->brand_name . ' is now ' . $status]);
+        return response()->json(['ok' => true, 'message' => $ws->brand_name.' is now '.$status]);
     }
 
     /**
@@ -233,7 +304,7 @@ class SuperadminController extends Controller
     public function leave(Request $request): JsonResponse
     {
         $adminToken = (string) $request->header('X-Admin-Token', '');
-        if ($adminToken === '' || !(new AdminAuth())->validToken($adminToken)) {
+        if ($adminToken === '' || ! (new AdminAuth)->validToken($adminToken)) {
             return response()->json(['error' => 'Admin token missing or invalid'], 403);
         }
 
@@ -248,6 +319,6 @@ class SuperadminController extends Controller
     {
         $exp = time() + 7 * 86400;
 
-        return $uid . '.' . $exp . '.' . substr(hash_hmac('sha256', $uid . '.' . $exp, (string) config('app.key')), 0, 32);
+        return $uid.'.'.$exp.'.'.substr(hash_hmac('sha256', $uid.'.'.$exp, (string) config('app.key')), 0, 32);
     }
 }

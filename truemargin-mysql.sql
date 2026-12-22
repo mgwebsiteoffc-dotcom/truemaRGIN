@@ -2,6 +2,10 @@
 -- TrueMargin - Quick Commerce Lifeline Dashboard
 -- MySQL database (schema + demo data)
 -- Import in phpMyAdmin: choose your database -> Import -> this file
+--
+-- WARNING: this deletes and replaces all TrueMargin tables. For a site that
+-- already runs, import truemargin-mysql-update.sql instead.
+--
 -- Engine: InnoDB, charset utf8mb4
 -- =====================================================================
 
@@ -392,6 +396,161 @@ CREATE TABLE `digest_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
+-- Table `cache`
+--
+DROP TABLE IF EXISTS `cache`;
+CREATE TABLE `cache` (
+  `key` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `value` MEDIUMTEXT NOT NULL,
+  `expiration` INT NOT NULL,
+  KEY `cache_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `cache_locks`
+--
+DROP TABLE IF EXISTS `cache_locks`;
+CREATE TABLE `cache_locks` (
+  `key` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `owner` VARCHAR(255) NOT NULL,
+  `expiration` INT NOT NULL,
+  KEY `cache_locks_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `jobs`
+--
+DROP TABLE IF EXISTS `jobs`;
+CREATE TABLE `jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `queue` VARCHAR(255) NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `attempts` TINYINT UNSIGNED NOT NULL,
+  `reserved_at` INT UNSIGNED NULL DEFAULT NULL,
+  `available_at` INT UNSIGNED NOT NULL,
+  `created_at` INT UNSIGNED NOT NULL,
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `job_batches`
+--
+DROP TABLE IF EXISTS `job_batches`;
+CREATE TABLE `job_batches` (
+  `id` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `total_jobs` INT NOT NULL,
+  `pending_jobs` INT NOT NULL,
+  `failed_jobs` INT NOT NULL,
+  `failed_job_ids` LONGTEXT NOT NULL,
+  `options` MEDIUMTEXT NULL,
+  `cancelled_at` INT NULL DEFAULT NULL,
+  `created_at` INT NOT NULL,
+  `finished_at` INT NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `failed_jobs`
+--
+DROP TABLE IF EXISTS `failed_jobs`;
+CREATE TABLE `failed_jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `uuid` VARCHAR(255) NOT NULL,
+  `connection` TEXT NOT NULL,
+  `queue` TEXT NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `exception` LONGTEXT NOT NULL,
+  `failed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `competitor_watches`
+--
+DROP TABLE IF EXISTS `competitor_watches`;
+CREATE TABLE `competitor_watches` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `product_id` VARCHAR(36) NULL DEFAULT NULL,
+  `kind` VARCHAR(10) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `category_id` VARCHAR(100) NULL DEFAULT NULL,
+  `platforms` TEXT NOT NULL,
+  `places` TEXT NOT NULL,
+  `pack_qty` DECIMAL(10,2) NULL DEFAULT NULL,
+  `pack_unit` VARCHAR(5) NULL DEFAULT NULL,
+  `every_hours` INT NOT NULL DEFAULT 24,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `competitor_watches_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `competitor_products`
+--
+DROP TABLE IF EXISTS `competitor_products`;
+CREATE TABLE `competitor_products` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `watch_id` VARCHAR(36) NOT NULL,
+  `source` VARCHAR(20) NOT NULL,
+  `platform` VARCHAR(40) NOT NULL,
+  `external_id` VARCHAR(100) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `brand` VARCHAR(255) NULL DEFAULT NULL,
+  `pack_label` VARCHAR(255) NULL DEFAULT NULL,
+  `pack_qty` DECIMAL(10,2) NULL DEFAULT NULL,
+  `pack_unit` VARCHAR(5) NULL DEFAULT NULL,
+  `url` TEXT NULL,
+  `role` VARCHAR(10) NOT NULL DEFAULT 'rival',
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY `competitor_products_watch_id_platform_external_id_unique` (`watch_id`, `platform`, `external_id`),
+  KEY `competitor_products_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `competitor_prices`
+--
+DROP TABLE IF EXISTS `competitor_prices`;
+CREATE TABLE `competitor_prices` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `competitor_product_id` VARCHAR(36) NOT NULL,
+  `pincode` VARCHAR(6) NOT NULL,
+  `price_paise` INT NOT NULL,
+  `mrp_paise` INT NULL DEFAULT NULL,
+  `in_stock` TINYINT(1) NOT NULL DEFAULT 1,
+  `previous_price_paise` INT NULL DEFAULT NULL,
+  `is_current` TINYINT(1) NOT NULL DEFAULT 1,
+  `first_seen_at` TIMESTAMP NULL DEFAULT NULL,
+  `last_seen_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `competitor_prices_competitor_product_id_pincode_index` (`competitor_product_id`, `pincode`),
+  KEY `competitor_prices_workspace_id_is_current_index` (`workspace_id`, `is_current`),
+  KEY `competitor_prices_workspace_id_first_seen_at_index` (`workspace_id`, `first_seen_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Table `price_checks`
+--
+DROP TABLE IF EXISTS `price_checks`;
+CREATE TABLE `price_checks` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `watch_id` VARCHAR(36) NULL DEFAULT NULL,
+  `platform` VARCHAR(40) NOT NULL,
+  `pincode` VARCHAR(6) NOT NULL,
+  `source` VARCHAR(20) NOT NULL,
+  `status` VARCHAR(10) NOT NULL,
+  `items_found` INT NOT NULL DEFAULT 0,
+  `credits_used` INT NOT NULL DEFAULT 0,
+  `error` VARCHAR(255) NULL DEFAULT NULL,
+  `checked_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `price_checks_workspace_id_checked_at_index` (`workspace_id`, `checked_at`),
+  KEY `price_checks_watch_id_platform_pincode_index` (`watch_id`, `platform`, `pincode`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
 -- Table `migrations`
 --
 DROP TABLE IF EXISTS `migrations`;
@@ -407,4 +566,6 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
   (2, '0001_01_01_000001_create_cache_table', 1),
   (3, '0001_01_01_000002_create_jobs_table', 1),
   (4, '2025_12_17_000000_create_truemargin_tables', 1),
-  (5, '2025_12_18_000000_add_is_admin_to_users_table', 1);
+  (5, '2025_12_18_000000_add_is_admin_to_users_table', 1),
+  (6, '2026_12_22_000000_create_missing_cache_and_queue_tables', 1),
+  (7, '2026_12_22_000001_create_competitor_price_tables', 1);

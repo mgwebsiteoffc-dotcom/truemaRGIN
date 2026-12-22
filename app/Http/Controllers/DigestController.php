@@ -93,7 +93,7 @@ class DigestController extends Controller
             'ok' => in_array($status, ['sent', 'demo'], true),
             'status' => $status,
             'note' => $note,
-            'preview' => substr($text, 0, 800),
+            'preview' => mb_substr($text, 0, 800),
         ]);
     }
 

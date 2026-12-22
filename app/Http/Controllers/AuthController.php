@@ -58,8 +58,10 @@ class AuthController extends Controller
             Channel::create(['id' => (string) Str::uuid(), 'workspace_id' => $wid, 'name' => $p, 'status' => 'connected', 'last_sync' => 'Just now']);
         }
 
-        // Clone demo data if a demo workspace exists
-        $demo = Workspace::where('id', '!=', $wid)->first();
+        // Clone demo data if a demo workspace exists. Only that one: every other workspace
+        // is a real brand's private data.
+        $demoUser = User::where('email', 'demo@truemargin.in')->first();
+        $demo = $demoUser ? Workspace::where('user_id', $demoUser->id)->first() : null;
         if ($demo) {
             $this->cloneWorkspace($demo->id, $wid);
         }
@@ -176,7 +178,8 @@ class AuthController extends Controller
             $name = $r->channel_id ? ($chanIdToName[$r->channel_id] ?? null) : null;
             \App\Models\Payout::create(['id' => (string) Str::uuid(), 'workspace_id' => $dstWid, 'channel_id' => $name ? ($chanNameToId[$name] ?? $fallback) : $fallback, 'period_label' => $r->period_label, 'expected_paise' => $r->expected_paise, 'actual_paise' => $r->actual_paise, 'reason' => $r->reason, 'due_date' => $r->due_date]);
         }
-        foreach (\App\Models\Alert::where('workspace_id', $srcWid)->get() as $r) {
+        // Competitor alerts belong to what a brand watches, and that is not copied.
+        foreach (\App\Models\Alert::where('workspace_id', $srcWid)->where('category', '!=', 'competitor')->get() as $r) {
             \App\Models\Alert::create(['id' => (string) Str::uuid(), 'workspace_id' => $dstWid, 'severity' => $r->severity, 'category' => $r->category, 'title' => $r->title, 'detail' => $r->detail, 'action_text' => $r->action_text, 'owner' => $r->owner, 'state' => 'open']);
         }
     }

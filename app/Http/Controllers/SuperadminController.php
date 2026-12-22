@@ -11,6 +11,7 @@ use App\Models\Store;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\Competitors\PriceSources;
 use App\Support\TrueMargin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -195,6 +196,10 @@ class SuperadminController extends Controller
         $sub = Subscription::firstOrNew(['workspace_id' => $id]);
         $sub->plan = $plan;
         $sub->status = $ws->plan_status ?? 'active';
+        // A plan given by the admin counts as paid, e.g. after a bank transfer.
+        if (!PriceSources::isPaid($id)) {
+            $sub->razorpay_payment_id = 'set_by_admin';
+        }
         $sub->save();
         $ws->update(['plan' => $plan]);
 

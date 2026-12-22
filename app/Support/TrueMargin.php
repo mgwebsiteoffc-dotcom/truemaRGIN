@@ -11,6 +11,7 @@ use App\Models\Payout;
 use App\Models\Store;
 use App\Models\Subscription;
 use App\Models\Workspace;
+use App\Support\Competitors\CompetitorReport;
 use Illuminate\Support\Facades\DB;
 
 class TrueMargin
@@ -18,9 +19,9 @@ class TrueMargin
     public const PLATFORMS = ['Blinkit', 'Zepto', 'Swiggy Instamart', 'Flipkart Minutes'];
 
     public const PLANS = [
-        'starter' => ['name' => 'Starter', 'price_paise' => 499900, 'platforms' => 2, 'imports_per_month' => 20, 'whatsapp' => false, 'slack' => false, 'stores_limit' => 6, 'desc' => 'For new brands starting on quick commerce'],
-        'pro' => ['name' => 'Pro', 'price_paise' => 1299900, 'platforms' => 4, 'imports_per_month' => 200, 'whatsapp' => false, 'slack' => true, 'stores_limit' => 20, 'desc' => 'Most popular - all 4 platforms, stores, stock, payments, alerts'],
-        'scale' => ['name' => 'Scale', 'price_paise' => 2999900, 'platforms' => 4, 'imports_per_month' => 1000, 'whatsapp' => true, 'slack' => true, 'stores_limit' => 100, 'desc' => 'For growing brands - WhatsApp summary, priority support'],
+        'starter' => ['name' => 'Starter', 'price_paise' => 499900, 'platforms' => 2, 'imports_per_month' => 20, 'whatsapp' => false, 'slack' => false, 'stores_limit' => 6, 'price_checks' => 500, 'desc' => 'For new brands starting on quick commerce'],
+        'pro' => ['name' => 'Pro', 'price_paise' => 1299900, 'platforms' => 4, 'imports_per_month' => 200, 'whatsapp' => false, 'slack' => true, 'stores_limit' => 20, 'price_checks' => 2000, 'desc' => 'Most popular - all 4 platforms, stores, stock, payments, alerts'],
+        'scale' => ['name' => 'Scale', 'price_paise' => 2999900, 'platforms' => 4, 'imports_per_month' => 1000, 'whatsapp' => true, 'slack' => true, 'stores_limit' => 100, 'price_checks' => 8000, 'desc' => 'For growing brands - WhatsApp summary, priority support'],
     ];
 
     public static function currentWorkspace(string $uid): ?string
@@ -179,6 +180,7 @@ class TrueMargin
             $p100 = $v['revenue'] ? round($v['kept'] / $v['revenue'] * 100, 1) : 0;
             $lines[] = '- ' . $name . ': Sales ' . self::rsFmt($v['revenue']) . ', Kept ' . self::rsFmt($v['kept']) . ' (Rs ' . $p100 . ' per Rs 100)';
         }
+        array_push($lines, ...app(CompetitorReport::class)->digestLines($wid));
         $lines[] = '';
         $lines[] = 'Open TrueMargin dashboard for full details.';
 
@@ -243,7 +245,7 @@ class TrueMargin
             'channel' => $channel,
             'destination' => $destination,
             'status' => $status,
-            'message_preview' => substr($text, 0, 500),
+            'message_preview' => mb_substr($text, 0, 500),
         ]);
     }
 

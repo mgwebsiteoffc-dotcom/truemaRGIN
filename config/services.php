@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Competitor prices. Leave the key empty to show sample data.
+    'quickcommerce' => [
+        'key' => env('QUICKCOMMERCE_API_KEY'),
+    ],
+
 ];

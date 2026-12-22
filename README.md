@@ -32,12 +32,16 @@ demo@truemargin.in  /  demo123
 
 Two ways, both documented in `HOSTINGER-LARAVEL-DEPLOY.md`:
 
-- **`truemargin-mysql.sql`** — ready-made MySQL database (16 tables + demo brand data, with the
-  migrations marked as run). Import it in phpMyAdmin. No terminal needed.
+- **`truemargin-mysql.sql`** — ready-made MySQL database (25 tables + demo brand data, with the
+  migrations marked as run). Import it in phpMyAdmin. No terminal needed. New sites only: it
+  replaces everything.
 - **`php artisan migrate --seed --force`** — builds the same thing from
   `database/migrations/` + `database/seeders/DatabaseSeeder.php`.
 
 `public/install.php` does the second one for you in the browser and then locks itself.
+
+To update a site that already runs, use `php artisan migrate --force`, or import
+**`truemargin-mysql-update.sql`** in phpMyAdmin. Both only add new tables.
 
 ## Deploy on Hostinger
 
@@ -49,7 +53,7 @@ Read **`HOSTINGER-LARAVEL-DEPLOY.md`** — it covers PHP version, MySQL, documen
 | Area | Where |
 |---|---|
 | Dashboard UI (single file) | `public/spa/index.html` |
-| API routes (33 endpoints) | `routes/api.php` |
+| API routes | `routes/api.php` |
 | Page routing (SPA + 404) | `routes/web.php` |
 | Plans, margin math, digest text | `app/Support/TrueMargin.php` |
 | Login (Bearer token) | `app/Http/Middleware/TokenAuth.php`, `app/Http/Controllers/AuthController.php` |
@@ -57,6 +61,7 @@ Read **`HOSTINGER-LARAVEL-DEPLOY.md`** — it covers PHP version, MySQL, documen
 | CSV import | `app/Http/Controllers/ImportController.php` |
 | Billing (Razorpay, demo mode) | `app/Http/Controllers/BillingController.php` |
 | Weekly digest | `app/Http/Controllers/DigestController.php` |
+| Competitor prices | `app/Http/Controllers/CompetitorController.php`, `app/Support/Competitors/` |
 | Superadmin panel + log in as a brand | `app/Http/Controllers/SuperadminController.php`, `app/Http/Middleware/AdminAuth.php` |
 | `users.is_admin` flag | `database/migrations/2025_12_18_000000_add_is_admin_to_users_table.php` |
 | Database tables | `database/migrations/` |
@@ -64,24 +69,27 @@ Read **`HOSTINGER-LARAVEL-DEPLOY.md`** — it covers PHP version, MySQL, documen
 
 ## Plans
 
-| Plan | Price / month | Platforms | Uploads | Slack | WhatsApp |
-|---|---|---|---|---|---|
-| Starter | Rs 4,999 | 2 | 20 | No | No |
-| Pro | Rs 12,999 | 4 | 200 | Yes | No |
-| Scale | Rs 29,999 | 4 | 1000 | Yes | Yes |
+| Plan | Price / month | Platforms | Uploads | Price checks / month | Slack | WhatsApp |
+|---|---|---|---|---|---|---|
+| Starter | Rs 4,999 | 2 | 20 | 500 | No | No |
+| Pro | Rs 12,999 | 4 | 200 | 2,000 | Yes | No |
+| Scale | Rs 29,999 | 4 | 1000 | 8,000 | Yes | Yes |
 
 Billing runs in **demo mode** until `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` are filled in.
+Competitor prices are **samples** until `QUICKCOMMERCE_API_KEY` is filled in (deploy guide, step 8).
 
 ## Scheduled jobs
 
 ```bash
 php artisan digest:send --force   # send the weekly summary to everyone now
 php artisan digest:send           # normal run, respects each brand's chosen day
-php artisan schedule:list         # shows the 8:00 AM (Asia/Kolkata) task
+php artisan competitors:check     # check competitor prices that are due
+php artisan schedule:list         # shows both scheduled tasks
 ```
 
-`routes/console.php` schedules `digest:send` at 8:00 AM app time. It needs the standard Laravel
-cron (`* * * * * php artisan schedule:run`). See the deploy guide.
+`routes/console.php` schedules `digest:send` at 8:00 AM app time and `competitors:check` every
+hour. Both need the standard Laravel cron (`* * * * * php artisan schedule:run`). See the deploy
+guide.
 
 ## Notes
 

@@ -95,6 +95,8 @@ QUEUE_CONNECTION=sync
 RAZORPAY_KEY_ID=                  # leave empty = billing runs in demo mode
 RAZORPAY_KEY_SECRET=
 
+QUICKCOMMERCE_API_KEY=            # leave empty = competitor prices are samples (step 8)
+
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.hostinger.com
 MAIL_PORT=465
@@ -147,6 +149,24 @@ If your plan has **no SSH / no terminal** — do it from the browser:
 
 `public/index.php` also recreates any missing `storage/` or `bootstrap/cache` folders
 automatically, so a zip extract that drops empty folders cannot break the site.
+
+### Updating a site that already runs
+
+> **Never** import `truemargin-mysql.sql` again and **never** run `migrate:fresh` on a live site.
+> Both delete all your data first.
+
+1. Make a backup: phpMyAdmin → your database → **Export** → **Go**.
+2. Upload the new files. Keep your `.env` and `storage/` as they are.
+3. Add the new tables in one of these two ways. The result is the same.
+   - **With SSH or terminal:** `php artisan migrate --force`
+   - **Without SSH:** phpMyAdmin → your database → **Import** → choose
+     `truemargin-mysql-update.sql` → **Go**
+4. Clear old caches: `php artisan optimize:clear`. Without SSH, delete `config.php` and
+   `routes-v7.php` from `bootstrap/cache/` if they are there.
+
+The update of 22 December 2026 adds nine tables and changes nothing else: five that Laravel needs
+but the first version of `truemargin-mysql.sql` left out (`cache`, `cache_locks`, `jobs`,
+`job_batches`, `failed_jobs`), and four for competitor prices.
 
 ### Permissions
 
@@ -263,7 +283,43 @@ values, the app logs the email instead of sending it and labels it `demo`.
 
 ---
 
-## 8. Troubleshooting (plain language)
+## 8. Competitor prices
+
+The **Competitor Prices** page shows what similar products cost on Blinkit, Zepto, Swiggy Instamart
+and Flipkart Minutes. A brand can watch one product or a whole category, in the areas it chooses.
+The page uses the brand's own margins to say whether it can match a price without losing money.
+
+It adds an alert only when there is something to do: the cheapest rival cuts its price by 5% or more
+and is now cheaper than the brand, a rival that was cheaper runs out of stock, or three or more
+rivals in a category cut prices at once.
+
+**Without a key every brand sees sample prices**, so you can try the whole page for free.
+
+**Switch on live prices**
+
+1. Create an account at **quickcommerceapi.com** and copy the API key. This is a separate company
+   that sells the price data. TrueMargin never opens the shopping apps itself.
+2. Put the key in `.env`: `QUICKCOMMERCE_API_KEY=your_key`
+3. If you use `php artisan config:cache`, run `php artisan config:clear`.
+4. Keep the cron line from step 7. The same line also runs the price checks, every hour.
+
+**Who gets live prices.** Every live check uses credits you pay for, so only brands with a paid plan
+get them: a real Razorpay payment, or a plan you set in the admin panel. Free signups and the demo
+account always see sample prices. To try it yourself, create a new account, then set its plan in the
+admin panel.
+
+**What a check uses.** One product on one app in one area is 1 credit. A category reads up to 50
+products and is up to 5 credits. Each plan has a monthly limit: Starter 500, Pro 2,000, Scale 8,000.
+Change them under `price_checks` in `app/Support/TrueMargin.php`.
+
+```bash
+php artisan competitors:check            # normal run, only what is due
+php artisan competitors:check --force    # check everything now (uses credits)
+```
+
+---
+
+## 9. Troubleshooting (plain language)
 
 | Symptom | Fix |
 |---|---|
@@ -278,11 +334,14 @@ values, the app logs the email instead of sending it and labels it `demo`.
 | Payment done but plan not upgraded | Open **Billing** and look for the error, or run `php artisan optimize:clear`. The plan only upgrades when Razorpay's signature checks out. |
 | Digest says "demo" | SMTP not configured, or `MAIL_USERNAME` still says `yourdomain.com`. Put real SMTP details in `.env`. |
 | Digest never arrives | Cron not set up. Add the cron line in step 7, then run `php artisan digest:send --force` to confirm. |
+| Competitor prices say "sample" | The key is missing in `.env`, or this brand has no paid plan (step 8). After changing `.env`, run `php artisan config:clear`. |
+| "Live price checks are paused" | The API key is wrong or its credits are finished. The exact reason is in `storage/logs/laravel.log`. |
+| Competitor prices do not update by themselves | Cron not set up. Add the cron line in step 7, then run `php artisan competitors:check` to confirm. |
 | Forgot admin password | There is no admin. Each brand owner logs in with their own email. Reset by editing the `users` table row's `password_hash` to the SHA-256 of the new password. |
 
 ---
 
-## 9. Going live checklist
+## 10. Going live checklist
 
 - [ ] PHP 8.3+ selected
 - [ ] MySQL database created, credentials in `.env`
@@ -297,6 +356,7 @@ values, the app logs the email instead of sending it and labels it `demo`.
 - [ ] Razorpay keys set and a real test payment upgrades the plan
 - [ ] SMTP set and a manual digest send shows `sent` (not `demo`)
 - [ ] Cron added for `schedule:run`
+- [ ] `QUICKCOMMERCE_API_KEY` set, if you want live competitor prices
 - [ ] `install.php` deleted if you used it
 
 ---
@@ -306,14 +366,17 @@ values, the app logs the email instead of sending it and labels it `demo`.
 | Path | What it is |
 |---|---|
 | `public/spa/index.html` | The whole dashboard (single file, no build step) |
-| `routes/api.php` | All 33 API endpoints |
+| `routes/api.php` | All API endpoints |
 | `routes/web.php` | Serves the dashboard, 404s unknown `/api/*` |
 | `app/Support/TrueMargin.php` | Plans, margin math, digest text |
 | `app/Http/Middleware/TokenAuth.php` | Bearer-token login |
-| `app/Http/Controllers/` | Auth, Dashboard, Import, Billing, Digest |
+| `app/Http/Controllers/` | Auth, Dashboard, Import, Billing, Digest, Competitor |
+| `app/Support/Competitors/` | Competitor prices: data source, price history, advice |
 | `database/seeders/DatabaseSeeder.php` | Demo brand data |
 | `database/migrations/` | The schema (used by `php artisan migrate`) |
-| `truemargin-mysql.sql` | Ready-made MySQL database: all tables + demo data |
+| `truemargin-mysql.sql` | Ready-made MySQL database: all tables + demo data. New sites only, it replaces everything |
+| `truemargin-mysql-update.sql` | Adds the new tables to a site that already runs |
 | `app/Console/Commands/SendScheduledDigest.php` | Automatic weekly summary |
-| `routes/console.php` | The 8:00 AM schedule entry |
+| `app/Console/Commands/CheckCompetitorPrices.php` | Automatic competitor price checks |
+| `routes/console.php` | The schedule: weekly summary and hourly price checks |
 | `.env` | Your settings (never public) |

@@ -110,7 +110,8 @@ class BillingController extends Controller
         $wid = $this->wid($request);
 
         if (self::demoMode()) {
-            $paymentId = $request->input('payment_id', 'pay_demo_' . Str::random(12));
+            // Never a value from the request: a real-looking id would count as a paid plan.
+            $paymentId = 'pay_demo_' . Str::random(12);
             Subscription::where('workspace_id', $wid)->update([
                 'plan' => $plan,
                 'status' => 'active',

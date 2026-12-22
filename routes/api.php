@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\CompetitorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DigestController;
 use App\Http\Controllers\ImportController;
@@ -40,6 +41,14 @@ Route::middleware('token')->group(function () {
     Route::get('/imports/template', [ImportController::class, 'template']);
     Route::post('/imports', [ImportController::class, 'upload']);
     Route::post('/imports/{jobId}/commit', [ImportController::class, 'commit']);
+
+    Route::get('/competitors', [CompetitorController::class, 'index']);
+    Route::get('/competitors/categories', [CompetitorController::class, 'categories']);
+    Route::post('/competitors/watches', [CompetitorController::class, 'store']);
+    Route::get('/competitors/watches/{id}', [CompetitorController::class, 'show']);
+    Route::post('/competitors/watches/{id}/check', [CompetitorController::class, 'check']);
+    Route::post('/competitors/watches/{id}/remove', [CompetitorController::class, 'remove']);
+    Route::post('/competitors/products/{id}/role', [CompetitorController::class, 'role']);
 
     Route::get('/billing/plans', [BillingController::class, 'plans']);
     Route::get('/billing/status', [BillingController::class, 'status']);

@@ -29,7 +29,7 @@ class PriceSources
 
     public function isLive(string $wid): bool
     {
-        return $this->hasLive() && ($this->isAdminReview() || self::isPaid($wid) || self::hasApiAccess($wid));
+        return $this->hasLive() && (self::isPaid($wid) || self::hasApiAccess($wid));
     }
 
     /** True only when the separate API-credit ledger should pay for provider calls. */

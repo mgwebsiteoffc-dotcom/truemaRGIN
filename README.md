@@ -58,7 +58,7 @@ To update a site that already runs, use `php artisan migrate --force`, or import
 - `/site/admin` is the top-level super-admin area for all brands, SaaS/API billing, public
   website content, QuickCommerceAPI settings, credit controls, and contact messages.
   Administrator access requires `users.is_admin = 1`. Super-admin brand review does not
-  require a purchase; paid provider actions are disabled during that review.
+  require a purchase; impersonated review is read-only, and paid provider actions are disabled.
 - The public page’s editable headings and introductions are stored in `site_content` and can
   be changed from **Website content** in `/site/admin`.
 

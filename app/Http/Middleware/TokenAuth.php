@@ -47,6 +47,15 @@ class TokenAuth
             }
         }
 
+        // Impersonation is for reviewing existing data, not for changing the
+        // brand's records or starting paid/provider actions. The admin panel
+        // uses AdminAuth and remains fully available for those changes.
+        if ($request->attributes->get('admin_uid') && ! in_array($request->method(), ['GET', 'HEAD'], true)) {
+            return response()->json([
+                'error' => 'Super-admin review is read-only. Return to the admin panel to make changes.',
+            ], 403);
+        }
+
         if (! $uid && $optional !== 'optional') {
             return response()->json(['error' => 'Please login first', 'need_login' => true], 401);
         }

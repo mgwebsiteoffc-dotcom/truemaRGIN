@@ -102,15 +102,34 @@ class CompetitorPricesTest extends TestCase
         $headers = ['Authorization' => 'Bearer '.$brandToken, 'X-Admin-Token' => $adminToken];
         $this->withHeaders($headers)->getJson('/api/competitors')
             ->assertOk()
-            ->assertJson(['admin_review' => true, 'live' => true, 'live_available' => true]);
+            ->assertJson(['admin_review' => true, 'live' => false, 'live_available' => true]);
 
-        // Review may read saved/live data, but it must not make a provider call.
+        // Review may read existing data, but it cannot make a provider call or
+        // change any brand record through the impersonated token.
         $this->withHeaders($headers)->postJson("/api/competitors/watches/{$watch['id']}/check", $watch['pairs'][0])
-            ->assertOk()
-            ->assertJson(['ok' => false]);
+            ->assertForbidden();
+        $this->withHeaders($headers)->postJson('/api/billing/checkout', ['plan' => 'scale'])
+            ->assertForbidden();
+        $this->withHeaders($headers)->postJson('/api/billing/verify', ['plan' => 'scale'])
+            ->assertForbidden();
+        $this->withHeaders($headers)->getJson('/api/competitors/categories', array_merge(self::AREA, [
+            'pincode' => '201099', 'platform' => 'Blinkit',
+        ]))->assertStatus(400);
+        $this->withHeaders($headers)->postJson('/api/integration/resolve', ['url' => 'https://example.com/product'])
+            ->assertForbidden();
+        $this->assertSame('pro', Subscription::where('workspace_id', $brand->id)->value('plan'));
+        $this->assertNull(Subscription::where('workspace_id', $brand->id)->value('razorpay_order_id'));
         Http::assertNothingSent();
 
-        $this->withHeader('X-Admin-Token', '')->getJson('/api/competitors')
+        // The administrator's own platform endpoints and return-to-admin flow
+        // are not read-only.
+        $this->withToken($adminToken)->getJson('/api/admin/stats')->assertOk();
+        $this->withHeaders(['Authorization' => 'Bearer '.$brandToken, 'X-Admin-Token' => $adminToken])
+            ->postJson('/api/admin/leave')
+            ->assertOk()
+            ->assertJson(['is_admin' => true]);
+
+        $this->withHeaders(['Authorization' => 'Bearer '.$brandToken, 'X-Admin-Token' => ''])->getJson('/api/competitors')
             ->assertJson(['admin_review' => false, 'live' => false]);
     }
 

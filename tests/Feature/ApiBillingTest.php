@@ -157,10 +157,9 @@ class ApiBillingTest extends TestCase
             ->assertJson(['admin_review' => false]);
 
         $this->withHeaders($reviewHeaders)->postJson('/api/api-billing/checkout', ['plan_id' => $plan->id])
-            ->assertStatus(403)
-            ->assertJson(['error' => 'Admin review cannot create API purchases. Use the brand account for checkout.']);
+            ->assertForbidden();
         $this->withHeaders($reviewHeaders)->postJson('/api/api-billing/verify', [])
-            ->assertStatus(403);
+            ->assertForbidden();
         $this->assertSame(0, ApiPurchase::count());
     }
 

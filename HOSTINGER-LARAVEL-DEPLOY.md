@@ -229,8 +229,9 @@ shows every brand with its plan, stores, sales, money kept and open alerts, and 
   Every change records the admin, reason, previous limit and new limit. An override does not
   change QuickCommerceAPI's external account balance.
 - **Admin review** — open a brand dashboard without requiring that brand to purchase a plan.
-  Review can read saved/live data, but paid price checks, category lookups, resolver calls,
-  and checkout are disabled during impersonation. Use the admin plan controls for billing changes.
+  Impersonated review is read-only: existing data can be viewed, but brand changes, paid price
+  checks, new category lookups, resolver calls, digest sends, and checkout are disabled.
+  Use the admin plan controls for billing changes.
 - **Website content** — edit the public headings and introductions stored in `site_content`.
   Public browsing remains open; only an administrator can change this copy.
 - **API administration** — manage provider settings, one-time credit packs, monthly API

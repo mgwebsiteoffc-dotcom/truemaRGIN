@@ -1,0 +1,9 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "echo 'No build step needed - the dashboard is a static file in public/spa'",
+        "dev": "echo 'No build step needed - the dashboard is a static file in public/spa'"
+    }
+}

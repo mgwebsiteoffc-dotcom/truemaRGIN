@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrueMargin - Quick Commerce Dashboard</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;background:#F1F5F9;color:#0F172A;font-size:15px;line-height:1.55}
+  .hidden{display:none !important}
+  /* Login */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0F172A 0%,#14532D 100%)}
+  .login-card{background:#fff;border-radius:20px;padding:32px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .login-card h1{font-size:24px;margin:12px 0 6px}
+  .login-card p{color:#64748B;font-size:14px;margin-bottom:18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .field input{width:100%;padding:12px 14px;border:1px solid #E2E8F0;border-radius:12px;font-size:14px;outline:none}
+  .field input:focus{border-color:#16A34A}
+  .login-btn{width:100%;padding:13px;border:none;border-radius:12px;background:#16A34A;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}
+  .login-btn.secondary{background:#0F172A;margin-top:10px}
+  .login-alt{text-align:center;margin-top:14px;font-size:13px;color:#64748B}
+  .login-alt a{color:#16A34A;font-weight:700;cursor:pointer}
+  .login-error{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .login-ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .logo-mark{width:36px;height:36px;border-radius:10px;background:#16A34A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+  .logo span{color:#16A34A}
+  /* Topbar */
+  .topbar{background:#fff;border-bottom:1px solid #E2E8F0;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:7px 12px}
+  .brand-box b{font-size:14px}
+  .brand-box small{display:block;color:#64748B;font-size:12px}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sync-box{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700}
+  .bell{padding:9px 14px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;cursor:pointer;font-weight:700;font-size:13px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:#0F172A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .logout-btn{padding:9px 12px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;font-weight:700;font-size:13px;cursor:pointer}
+  /* Layout */
+  .layout{display:flex;max-width:1280px;margin:0 auto}
+  .sidebar{width:250px;flex-shrink:0;padding:18px 12px}
+  .side-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#94A3B8;font-weight:800;padding:12px 12px 6px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;cursor:pointer;color:#475569;font-size:14px;font-weight:600;margin-bottom:4px;border:1px solid transparent;background:#fff}
+  .nav-item:hover{border-color:#E2E8F0;color:#0F172A}
+  .nav-item.active{background:#0F172A;color:#fff;border-color:#0F172A}
+  .nav-num{width:26px;height:26px;border-radius:8px;background:#F1F5F9;color:#475569;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+  .nav-item.active .nav-num{background:#16A34A;color:#fff}
+  .nav-badge{margin-left:auto;background:#DC2626;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:12px}
+  .side-help{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:14px;margin-top:14px}
+  .side-help b{font-size:13px}
+  .side-help p{font-size:12px;color:#64748B;margin:6px 0 10px}
+  .side-help button{background:#16A34A;color:#fff;border:none;padding:9px 12px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;width:100%}
+  .main{flex:1;padding:20px 22px 40px;min-width:0}
+  .page-head h1{font-size:24px;letter-spacing:-.02em}
+  .page-head p{color:#64748B;font-size:14px;margin-top:4px;max-width:760px}
+  .head-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .btn{padding:11px 16px;border-radius:12px;border:1px solid #E2E8F0;background:#fff;color:#0F172A;font-size:14px;font-weight:700;cursor:pointer}
+  .btn.primary{background:#16A34A;border-color:#16A34A;color:#fff}
+  .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+  .card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .card .sub{font-size:13px;color:#64748B;margin-bottom:14px}
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:18px}
+  .kpi-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
+  .kpi-value{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+  .kpi-sub{font-size:13px;color:#64748B}
+  .kpi-note{font-size:12px;margin-top:8px;padding:8px 10px;border-radius:10px;font-weight:600}
+  .note-red{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+  .note-green{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+  .note-amber{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+  .pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;border-radius:20px;white-space:nowrap}
+  .pill.red{background:#FEF2F2;color:#991B1B;border:1px solid #FECACA}
+  .pill.green{background:#F0FDF4;color:#166534;border:1px solid #BBF7D0}
+  .pill.amber{background:#FFFBEB;color:#92400E;border:1px solid #FDE68A}
+  .pill.grey{background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
+  .simple-bar{height:14px;background:#F1F5F9;border-radius:10px;overflow:hidden;display:flex;margin:12px 0}
+  .simple-bar div{height:100%}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#475569;margin-bottom:8px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .dot{width:12px;height:12px;border-radius:4px;display:inline-block}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#64748B;font-weight:800;padding:12px 10px;border-bottom:2px solid #E2E8F0}
+  td{padding:13px 10px;border-bottom:1px solid #F1F5F9;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .prod-name{font-weight:700;font-size:14px}
+  .prod-code{font-size:12px;color:#94A3B8}
+  .money-good{color:#16A34A;font-weight:800}
+  .money-bad{color:#DC2626;font-weight:800}
+  .money-warn{color:#D97706;font-weight:800}
+  .reason{font-size:13px;color:#475569;max-width:260px}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{padding:9px 14px;border-radius:20px;border:1px solid #E2E8F0;background:#fff;color:#475569;font-size:13px;font-weight:700;cursor:pointer}
+  .chip.active{background:#0F172A;color:#fff;border-color:#0F172A}
+  .alert-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:18px;margin-bottom:12px;display:flex;gap:14px}
+  .alert-card.problem{border-left:6px solid #DC2626}
+  .alert-card.attention{border-left:6px solid #D97706}
+  .alert-card.good{border-left:6px solid #16A34A}
+  .alert-card.done{opacity:.55}
+  .alert-tag{width:110px;flex-shrink:0}
+  .alert-body{flex:1;min-width:0}
+  .alert-body b{font-size:15px}
+  .alert-body p{font-size:14px;color:#475569;margin:4px 0 10px}
+  .alert-actions{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+  .store-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .store-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:18px}
+  .store-card.problem{border-top:6px solid #DC2626}
+  .store-card.attention{border-top:6px solid #D97706}
+  .store-card.good{border-top:6px solid #16A34A}
+  .store-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .store-head b{font-size:16px}
+  .store-head small{display:block;color:#64748B;font-size:13px}
+  .store-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .store-stat{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px}
+  .store-stat small{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748B}
+  .store-stat b{display:block;font-size:15px;margin-top:2px}
+  .letter{background:#fff;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden}
+  .letter-head{background:#0F172A;color:#fff;padding:24px}
+  .letter-head h2{font-size:20px}
+  .letter-head p{color:#94A3B8;font-size:14px}
+  .letter-body{padding:22px}
+  .letter-section{margin-bottom:20px}
+  .letter-section h3{font-size:15px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #F1F5F9}
+  .letter-list{list-style:none}
+  .letter-list li{padding:10px 0;border-bottom:1px solid #F8FAFC;font-size:14px;display:flex;justify-content:space-between;gap:14px}
+  .letter-list li:last-child{border-bottom:none}
+  .letter-foot{background:#F8FAFC;padding:14px 22px;font-size:13px;color:#64748B;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .view{display:none}
+  .view.active{display:block}
+  .toast{position:fixed;bottom:20px;right:20px;background:#0F172A;color:#fff;padding:14px 18px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;z-index:100;max-width:360px}
+  .toast.show{display:block}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .explain{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:12px 14px;font-size:13px;color:#475569;margin-bottom:14px}
+  .explain b{color:#0F172A}
+  .loading{text-align:center;padding:40px;color:#64748B;font-weight:600}
+  .dropzone{border:2px dashed #CBD5E1;border-radius:16px;padding:28px;text-align:center;background:#F8FAFC}
+  .dropzone input{margin-top:12px}
+  .error-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:14px;margin-top:14px}
+  .error-box li{font-size:13px;color:#991B1B;margin-bottom:6px}
+  .slider-row{margin-bottom:18px}
+  .slider-row label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:8px}
+  .slider-row label span{color:#16A34A}
+  input[type=range]{width:100%;accent-color:#16A34A}
+  @media(max-width:900px){
+    .sidebar{display:none}
+    .kpi-grid,.store-grid,.two-col{grid-template-columns:1fr}
+    .alert-card{flex-direction:column}
+    .alert-tag{width:auto}
+    .alert-actions{flex-direction:row;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="logo"><div class="logo-mark">T</div>True<span>Margin</span></div>
+    <h1>Quick Commerce Dashboard</h1>
+    <p>For Blinkit, Zepto, Swiggy Instamart and Flipkart Minutes brands. See total sales, money kept, losing products, stores and stock - in simple words.</p>
+    <div id="loginError" class="login-error hidden"></div>
+    <div id="loginOk" class="login-ok hidden"></div>
+    <div class="field"><label>Email address</label><input id="loginEmail" type="email" placeholder="you@yourbrand.in" value="demo@truemargin.in"></div>
+    <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="Your password" value="demo123"></div>
+    <button class="login-btn" onclick="doLogin()">Login</button>
+    <button class="login-btn secondary" onclick="doDemo()">Try Demo Account (1 click)</button>
+    <div class="login-alt">New here? <a onclick="toggleSignup()">Create account</a></div>
+    <div class="login-alt" style="margin-top:8px">Manage all brands? <a onclick="toggleAdminLogin()">Admin login</a></div>
+    <div id="adminLoginBox" class="hidden" style="margin-top:10px">
+      <div class="field"><label>Admin email</label><input id="adminEmail" type="email" placeholder="admin@truemargin.in"></div>
+      <div class="field"><label>Admin password</label><input id="adminPassword" type="password" placeholder="Admin password"></div>
+      <button class="login-btn" style="background:#0F172A;border-color:#0F172A" onclick="doAdminLogin()">Login to Admin Panel</button>
+    </div>
+    <div id="signupBox" class="hidden" style="margin-top:16px;border-top:1px solid #E2E8F0;padding-top:16px">
+      <div class="field"><label>Your name</label><input id="suName" placeholder="Aarav Sharma"></div>
+      <div class="field"><label>Brand name</label><input id="suBrand" placeholder="GlowPure Naturals"></div>
+      <div class="field"><label>Email address</label><input id="suEmail" type="email" placeholder="you@yourbrand.in"></div>
+      <div class="field"><label>Password (minimum 6 characters)</label><input id="suPassword" type="password" placeholder="Create password"></div>
+      <button class="login-btn" onclick="doSignup()">Create Account and Start</button>
+      <p style="font-size:12px;color:#64748B;margin-top:10px;text-align:center">Your demo data will be copied so you can see the dashboard immediately.</p>
+    </div>
+    <p style="font-size:12px;color:#94A3B8;margin-top:16px;text-align:center">Demo brand: demo@truemargin.in / demo123<br>Admin: admin@truemargin.in / admin123</p>
+  </div>
+</div>
+
+<!-- SUSPENDED -->
+<div id="suspendedScreen" class="hidden login-wrap">
+  <div class="login-card" style="text-align:center">
+    <h1>Your account is suspended</h1>
+    <p>Your plan was put on hold by the TrueMargin team. Your data is safe - nothing is deleted.</p>
+    <p style="color:#64748B;font-size:14px">Email <b>support@truemargin.in</b> to reactivate. Have your brand name and registered email ready.</p>
+    <button class="login-btn secondary" onclick="doLogout()">Back to login</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="hidden">
+  <div class="topbar">
+    <div class="logo"><div class="logo-mark">T</div>True<span>Margin</span></div>
+    <div class="brand-box"><b id="brandName">GlowPure Naturals</b><small>Quick Commerce only - Blinkit, Zepto, Instamart, Flipkart Minutes</small></div>
+    <div id="impersonateBar" class="hidden" style="background:#7C2D12;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700">
+      <span>You are viewing <b id="impersonateBrand"></b> as admin</span>
+      <button class="btn small" style="margin-left:auto;background:#fff;color:#7C2D12" onclick="leaveBrand()">Back to Admin Panel</button>
+    </div>
+    <div class="top-right">
+      <div class="sync-box">All 4 platforms connected - Updated just now</div>
+      <div class="bell" id="planBadge" onclick="showView('billing')">Plan: Pro</div>
+      <div class="bell" onclick="showView('alerts')">Alerts (<span id="bellCount">6</span>)</div>
+      <div class="avatar" id="avatarLetter">A</div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div id="brandNavGroup">
+      <div class="side-title">Your Business</div>
+      <div class="nav-item active" data-view="overview" onclick="showView('overview')"><span class="nav-num">1</span> Today - Overview</div>
+      <div class="nav-item" data-view="products" onclick="showView('products')"><span class="nav-num">2</span> Products Losing Money</div>
+      <div class="nav-item" data-view="stores" onclick="showView('stores')"><span class="nav-num">3</span> Stores</div>
+      <div class="nav-item" data-view="inventory" onclick="showView('inventory')"><span class="nav-num">4</span> Stock and Inventory</div>
+      <div class="nav-item" data-view="payouts" onclick="showView('payouts')"><span class="nav-num">5</span> Payments Received</div>
+      <div class="side-title">Daily Work</div>
+      <div class="nav-item" data-view="alerts" onclick="showView('alerts')"><span class="nav-num">6</span> Alerts - What to Fix <span class="nav-badge" id="navBadge">6</span></div>
+      <div class="nav-item" data-view="weekly" onclick="showView('weekly')"><span class="nav-num">7</span> Weekly Summary</div>
+      <div class="nav-item" data-view="import" onclick="showView('import')"><span class="nav-num">8</span> Upload File</div>
+      <div class="nav-item" data-view="simulator" onclick="showView('simulator')"><span class="nav-num">9</span> Price Check Tool</div>
+      <div class="nav-item" data-view="billing" onclick="showView('billing')"><span class="nav-num">10</span> Billing and Plans</div>
+      </div>
+      <div class="side-title hidden" id="adminNavTitle">Admin</div>
+      <div class="nav-item hidden" data-view="admin" id="adminNavItem" onclick="showView('admin')"><span class="nav-num">A</span> All Brands</div>
+      <div class="side-help">
+        <b>Money saved this month: Rs 38,000</b>
+        <p>We found a wrong charge on Blinkit and helped you claim it back.</p>
+        <button onclick="toast('Claim details sent to your email')">See how we saved it</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="page-head">
+          <h1>Good morning. Here is your business in simple words.</h1>
+          <p>You sell on Blinkit, Zepto, Swiggy Instamart and Flipkart Minutes. This page shows total sales, how much money you kept, which products lost money, and which stores need attention.</p>
+          <div class="head-actions">
+            <button class="btn" onclick="showView('weekly')">See Weekly Summary</button>
+            <button class="btn primary" onclick="showView('alerts')">See What to Fix Today</button>
+          </div>
+        </div>
+        <div class="explain"><b>How to read this page:</b> Out of every Rs 100 you sold, how much you kept after paying platform charges, discounts, product cost and returns. If you kept less than Rs 15, that product or store needs attention.</div>
+        <div id="overviewLoading" class="loading">Loading your business data...</div>
+        <div id="overviewContent" class="hidden">
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Total Sales</div><div class="kpi-value" id="ovSales">-</div><div class="kpi-sub" id="ovOrders">-</div><div class="kpi-note note-green">Sales are going up compared to last month</div></div>
+            <div class="kpi"><div class="kpi-label">Money You Kept</div><div class="kpi-value" id="ovKept">-</div><div class="kpi-sub" id="ovPer100">-</div><div class="kpi-note note-amber">You should keep at least Rs 15. See why below.</div></div>
+            <div class="kpi"><div class="kpi-label">Money Waiting to Come</div><div class="kpi-value" id="ovWaiting">-</div><div class="kpi-sub">Full payment expected by 19 Dec</div><div class="kpi-note note-green">Payment is on time</div></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Products Losing Money</div><div class="kpi-value" style="color:#DC2626" id="ovLosing">-</div><div class="kpi-sub">Out of all products selling</div><div class="kpi-note note-red" id="ovLosingLoss">-</div></div>
+            <div class="kpi"><div class="kpi-label">Old Stock Value</div><div class="kpi-value" id="ovOld">-</div><div class="kpi-sub">Stock more than 60 days old</div><div class="kpi-note note-amber">Move or discount this stock</div></div>
+            <div class="kpi"><div class="kpi-label">Stock Expiring Soon</div><div class="kpi-value" id="ovExp">-</div><div class="kpi-sub">Will expire in less than 45 days</div><div class="kpi-note note-red">Act this week or lose money</div></div>
+          </div>
+          <div class="card">
+            <h2>Where did your sales money go?</h2>
+            <p class="sub">For every Rs 100 you sold, this is how it was spent.</p>
+            <div class="legend">
+              <span><span class="dot" style="background:#16A34A"></span> You kept</span>
+              <span><span class="dot" style="background:#3B82F6"></span> Product cost</span>
+              <span><span class="dot" style="background:#F59E0B"></span> Platform charges</span>
+              <span><span class="dot" style="background:#8B5CF6"></span> Discounts</span>
+              <span><span class="dot" style="background:#EF4444"></span> Returns and damage</span>
+            </div>
+            <div class="simple-bar" id="moneyBar"></div>
+            <p style="font-size:14px;color:#475569">Platform charges and discounts together take a large part of your sales. That is why keeping money is difficult on quick commerce.</p>
+          </div>
+          <div class="card">
+            <h2>Platform-wise result - Which platform is good for you?</h2>
+            <p class="sub">Same product can make money on one platform and lose money on another.</p>
+            <table><thead><tr><th>Platform</th><th>Total Sales</th><th>Money You Kept</th><th>Out of Rs 100, You Kept</th><th>Result</th></tr></thead><tbody id="platBody"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>What to do today - 3 most important things</h2>
+            <p class="sub">Start with these 3. Fixing these will save you about Rs 2.5 Lakh per month.</p>
+            <table><thead><tr><th>Problem</th><th>What is happening</th><th>What to do</th></tr></thead><tbody id="actionBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="view-products" class="view">
+        <div class="page-head"><h1>Products losing money</h1><p>Every product, platform by platform. Green means good, Yellow means barely making money, Red means losing money.</p></div>
+        <div class="explain"><b>How to use:</b> First check Red products - these are losing money. The Reason column tells you in simple words why it is losing.</div>
+        <div class="filter-row" id="prodFilters">
+          <button class="chip active" onclick="filterProducts('all',this)">All Platforms</button>
+          <button class="chip" onclick="filterProducts('Blinkit',this)">Blinkit</button>
+          <button class="chip" onclick="filterProducts('Zepto',this)">Zepto</button>
+          <button class="chip" onclick="filterProducts('Swiggy Instamart',this)">Swiggy Instamart</button>
+          <button class="chip" onclick="filterProducts('Flipkart Minutes',this)">Flipkart Minutes</button>
+        </div>
+        <div class="card"><h2>Product-wise result</h2><p class="sub">Sorted by biggest loss first.</p>
+          <table><thead><tr><th>Product</th><th>Platform</th><th>Store / City</th><th>Total Sales</th><th>Money Kept / Lost</th><th>Reason in Simple Words</th><th>Result</th></tr></thead><tbody id="prodBody"><tr><td colspan="7" class="loading">Loading...</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- STORES -->
+      <section id="view-stores" class="view">
+        <div class="page-head"><h1>Stores - Which store is good, which needs attention</h1><p>Each dark store is a small shop inside Blinkit, Zepto, Instamart or Flipkart Minutes.</p></div>
+        <div class="explain"><b>How to read:</b> Good means sales and stock are healthy. Needs attention means one or two problems. Problem means multiple problems. Fix Problem stores first.</div>
+        <div class="store-grid" id="storeGrid"><div class="loading">Loading stores...</div></div>
+        <div class="card"><h2>City-wise summary</h2><table><thead><tr><th>City</th><th>Stores</th><th>Total Sales</th><th>Money Kept</th><th>Old Stock</th></tr></thead><tbody id="cityBody"></tbody></table></div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section id="view-inventory" class="view">
+        <div class="page-head"><h1>Stock and Inventory</h1><p>What is stuck, what will expire, what is out of stock, and what to do for every product.</p></div>
+        <div id="invSummary" class="kpi-grid"></div>
+        <div class="card"><h2>Old stock - What to do for each product</h2><table><thead><tr><th>Product</th><th>Store</th><th>How Much Stock</th><th>How Old</th><th>What to Do</th></tr></thead><tbody id="invBody"></tbody></table></div>
+        <div class="two-col">
+          <div class="card"><h2>Stock expiring soon</h2><table><thead><tr><th>Product</th><th>Store</th><th>Pieces</th><th>Expiry In</th></tr></thead><tbody id="expBody"></tbody></table></div>
+          <div class="card"><h2>Out of stock</h2><table><thead><tr><th>Product</th><th>Store</th><th>Pieces Left</th><th>What to Do</th></tr></thead><tbody id="oosBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- PAYOUTS -->
+      <section id="view-payouts" class="view">
+        <div class="page-head"><h1>Payments received - Did we get full payment?</h1><p>Expected means what you should have received. Received means what actually came.</p></div>
+        <div class="card"><h2>Payment check</h2><table><thead><tr><th>Platform</th><th>Expected</th><th>Received</th><th>Difference</th><th>Reason</th><th>Result</th></tr></thead><tbody id="payBody"></tbody></table>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn primary" onclick="toast('Marked as checked. Finance team notified.')">Mark as Checked</button><button class="btn" onclick="toast('Report sent to your CA for checking')">Send Report to CA</button></div>
+        </div>
+      </section>
+
+      <!-- ALERTS -->
+      <section id="view-alerts" class="view">
+        <div class="page-head"><h1>Alerts - What to fix</h1><p>Each alert has a clear problem, simple reason, and what to do. Click Mark as Done after you fix it.</p></div>
+        <div class="filter-row" id="alertFilters">
+          <button class="chip active" onclick="filterAlerts('all',this)">All Alerts</button>
+          <button class="chip" onclick="filterAlerts('problem',this)">Problem - Fix First</button>
+          <button class="chip" onclick="filterAlerts('attention',this)">Needs Attention</button>
+          <button class="chip" onclick="filterAlerts('product',this)">Product Problems</button>
+          <button class="chip" onclick="filterAlerts('stock',this)">Stock Problems</button>
+        </div>
+        <div id="alertList"><div class="loading">Loading alerts...</div></div>
+      </section>
+
+      <!-- WEEKLY -->
+      <section id="view-weekly" class="view">
+        <div class="page-head"><h1>Weekly Summary - Sent every Monday at 8 AM</h1><p>Last week in 2 minutes. No need to open 4 apps.</p></div>
+        <div class="letter">
+          <div class="letter-head"><div style="font-size:12px;letter-spacing:.1em;color:#94A3B8;font-weight:800">TRUEMARGIN - WEEKLY SUMMARY</div><h2>Your business last week in simple words</h2><p id="digestPeriod">9 Dec to 15 Dec 2025 - Quick Commerce Only</p></div>
+          <div class="letter-body" id="digestBody"><div class="loading">Loading summary...</div></div>
+          <div class="letter-foot"><span>TrueMargin - Know what you kept, not just what you sold.</span><span>Open full dashboard</span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Send this summary automatically</h2>
+          <p class="sub">Choose where to send every Monday at 8 AM. WhatsApp is on Scale plan. Slack is on Pro and Scale plans.</p>
+          <div class="two-col">
+            <div>
+              <div class="field"><label><input type="checkbox" id="dgEmailOn" checked> Email summary</label></div>
+              <div class="field"><label>Email address</label><input id="dgEmailTo" placeholder="you@yourbrand.in"></div>
+              <div class="field"><label><input type="checkbox" id="dgSlackOn"> Slack summary</label></div>
+              <div class="field"><label>Slack webhook URL</label><input id="dgSlackUrl" placeholder="https://hooks.slack.com/..."></div>
+              <div class="field"><label><input type="checkbox" id="dgWaOn"> WhatsApp summary (Scale plan)</label></div>
+              <div class="field"><label>WhatsApp number (with country code)</label><input id="dgWaTo" placeholder="+91 98765 43210"></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn primary" onclick="saveDigestSettings()">Save Settings</button>
+                <button class="btn" onclick="sendDigest('email')">Send Test Email Now</button>
+                <button class="btn" onclick="sendDigest('slack')">Send Test Slack Now</button>
+                <button class="btn" onclick="sendDigest('whatsapp')">Send Test WhatsApp Now</button>
+              </div>
+              <div id="digestMsg" style="margin-top:12px"></div>
+            </div>
+            <div>
+              <h3 style="font-size:15px;margin-bottom:8px">Recent sends</h3>
+              <div id="digestLogs"><p style="font-size:13px;color:#64748B">No sends yet. Click a Send button above.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPORT -->
+      <section id="view-import" class="view">
+        <div class="page-head"><h1>Upload File - Add new sales data</h1><p>Download the template, fill it with your Blinkit / Zepto / Instamart / Flipkart Minutes sales file, then upload here. We will check every row and show errors in simple words before adding.</p></div>
+        <div class="card">
+          <h2>Step 1 - Download template</h2>
+          <p class="sub">Template has all required columns with one example row.</p>
+          <button class="btn" onclick="downloadTemplate()">Download CSV Template</button>
+        </div>
+        <div class="card">
+          <h2>Step 2 - Upload your file</h2>
+          <p class="sub">Select your CSV file. We will check product codes, store codes and amounts.</p>
+          <div class="dropzone">
+            <b>Choose CSV file</b><br><small style="color:#64748B">Columns: date, platform, store_id, sku, qty, gross_sales, commission, promo_funding, invoice_ref</small><br>
+            <input type="file" id="csvFile" accept=".csv">
+            <div style="margin-top:12px"><button class="btn primary" onclick="uploadCSV()">Check File</button></div>
+          </div>
+          <div id="importResult"></div>
+        </div>
+        <div class="card">
+          <h2>How checking works</h2>
+          <ul style="font-size:14px;color:#475569;padding-left:18px">
+            <li>Product code must match your product list. If wrong, we suggest the correct code.</li>
+            <li>Store code must match your store list.</li>
+            <li>Platform charge cannot be more than sales.</li>
+            <li>Only correct rows are added. Wrong rows are shown for fixing.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SIMULATOR -->
+      <section id="view-simulator" class="view">
+        <div class="page-head"><h1>Price Check Tool</h1><p>Test price and discount changes before applying them. See if you will make money or lose money.</p></div>
+        <div class="two-col">
+          <div class="card">
+            <h2>Change price and discount</h2><p class="sub">Drag sliders. Result updates immediately.</p>
+            <div class="slider-row"><label>Price (MRP) <span id="mrpVal">Rs 499</span></label><input type="range" min="399" max="799" value="499" step="10" id="mrpSlider" oninput="runSim()"></div>
+            <div class="slider-row"><label>Discount you give <span id="promoVal">18%</span></label><input type="range" min="0" max="40" value="18" id="promoSlider" oninput="runSim()"></div>
+            <div class="slider-row"><label>Platform charge <span id="commVal">40%</span></label><input type="range" min="20" max="50" value="40" id="commSlider" oninput="runSim()"></div>
+            <p style="font-size:13px;color:#64748B">Product cost is fixed at Rs 175 per piece. Returns are assumed 16%.</p>
+          </div>
+          <div class="card">
+            <h2>Result for 1 piece</h2>
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:20px;text-align:center">
+              <small style="color:#64748B;font-weight:800">MONEY KEPT PER PIECE</small>
+              <div style="font-size:36px;font-weight:800" id="simKept">-Rs 96</div>
+              <div style="font-weight:700" id="simPer100">Out of Rs 100, you keep -19</div>
+            </div>
+            <p id="simAdvice" style="font-size:14px;margin-top:14px;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA">Still losing money. Try price Rs 599 and discount 10%.</p>
+            <button class="btn primary" style="width:100%;margin-top:12px" onclick="toast('Scenario saved. Share this with your team.')">Save This Check</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BILLING -->
+      <section id="view-billing" class="view">
+        <div class="page-head"><h1>Billing and Plans</h1><p>Choose a plan that fits your brand. Starter shows 2 platforms. Pro shows all 4 platforms. Scale adds WhatsApp summary. Yearly payment gives 20 percent discount (applied at checkout).</p></div>
+        <div class="card">
+          <h2>Your current plan</h2>
+          <div id="billingStatus"><div class="loading">Loading plan...</div></div>
+        </div>
+        <div id="planCards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px"></div>
+        <div class="card">
+          <h2>How payment works</h2>
+          <p class="sub">Payments are processed by Razorpay (UPI, cards, net banking). When Razorpay keys are set on the server, clicking a plan opens the Razorpay payment popup and the plan activates automatically after payment. Without keys, the app runs in demo mode and no real money is taken.</p>
+          <ul style="font-size:14px;color:#475569;padding-left:18px">
+            <li>Starter Rs 4,999/month - 2 platforms, 6 stores, 20 file uploads per month</li>
+            <li>Pro Rs 12,999/month - All 4 platforms, 20 stores, 200 uploads, Slack summary</li>
+            <li>Scale Rs 29,999/month - All 4 platforms, 100 stores, 1000 uploads, WhatsApp + Slack</li>
+            <li>If we do not find savings in first month, second month is free.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="view-admin" class="view">
+        <div class="page-head"><h1>All Brands</h1><p>Every brand on TrueMargin. Search, change plans, suspend an account, or open a brand exactly as they see it.</p></div>
+        <div id="adminStats" class="kpi-grid" style="grid-template-columns:repeat(4,1fr)"><div class="loading">Loading...</div></div>
+        <div id="adminPlanStats" class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px"></div>
+        <div class="card">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+            <input id="adminSearch" placeholder="Search brand, owner or email" oninput="loadAdminBrands()" style=style="flex:1;min-width:220px;padding:11px 14px;border:1px solid #E2E8F0;border-radius:12px;font-size:14px;outline:none">
+            <button class="btn small" style="margin-left:auto" onclick="exportAdminCsv()">Download CSV</button>
+            <select id="adminPlanFilter" onchange="loadAdminBrands()" style="padding:11px 14px;border:1px solid #E2E8F0;border-radius:12px;font-size:14px;background:#fff">
+              <option value="">All plans</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="scale">Scale</option>
+            </select>
+          </div>
+          <table style="font-size:13px">
+            <thead><tr><th>Brand</th><th>Owner</th><th>Plan</th><th>Stores</th><th>Sales</th><th>Kept</th><th>Alerts</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="adminBrandBody"><tr><td colspan="9" class="loading">Loading brands...</td></tr></tbody>
+          </table>
+        </div>
+        <div id="adminDetail" class="card hidden"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function fmtRs(paise){
+  var rupees = paise/100;
+  var n = Math.round(rupees);
+  var s = String(n);
+  if(s.length<=3) return "Rs "+s;
+  var last3 = s.slice(-3), rest = s.slice(0,-3), parts=[];
+  while(rest.length>2){ parts.unshift(rest.slice(-2)); rest=rest.slice(0,-2); }
+  if(rest) parts.unshift(rest);
+  return "Rs "+parts.join(",")+","+last3;
+}
+function fmtRsShort(paise){
+  var rupees = paise/100;
+  if(rupees>=10000000) return "Rs "+(rupees/10000000).toFixed(2)+" Cr";
+  if(rupees>=100000) return "Rs "+(rupees/100000).toFixed(1)+" Lakh";
+  return fmtRs(paise);
+}
+function pillClass(key){
+  if(key==="red") return "pill red";
+  if(key==="green") return "pill green";
+  if(key==="amber") return "pill amber";
+  return "pill grey";
+}
+var toastTimer;
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },3000);
+}
+function showView(id){
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item[data-view]').forEach(function(n){ n.classList.toggle('active', n.dataset.view===id); });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==="products") loadProducts();
+  if(id==="stores") loadStores();
+  if(id==="inventory") loadInventory();
+  if(id==="payouts") loadPayouts();
+  if(id==="alerts") loadAlerts();
+  if(id==="weekly"){ loadDigest(); loadDigestSettings(); loadDigestLogs(); }
+  if(id==="billing") loadBilling();
+  if(id==="admin"){ loadAdminStats(); loadAdminBrands(); }
+}
+function toggleSignup(){
+  document.getElementById('signupBox').classList.toggle('hidden');
+}
+function showLoginError(msg){
+  var e=document.getElementById('loginError'); e.textContent=msg; e.classList.remove('hidden');
+  document.getElementById('loginOk').classList.add('hidden');
+}
+function showLoginOk(msg){
+  var e=document.getElementById('loginOk'); e.textContent=msg; e.classList.remove('hidden');
+  document.getElementById('loginError').classList.add('hidden');
+}
+async function api(path, opts){
+  opts = opts || {};
+  var token = localStorage.getItem("tm_token");
+  if(token){
+    opts.headers = opts.headers || {};
+    opts.headers["Authorization"] = "Bearer " + token;
+  }
+  var res = await fetch(path, opts);
+  var data = await res.json().catch(function(){ return {}; });
+  if(res.status===401){
+    // Session lost (server restart / proxy dropped cookie). Try token, then re-check once.
+    var me = await fetch("/api/auth/me", token?{headers:{"Authorization":"Bearer "+token}}:{}).then(function(r){return r.json();}).catch(function(){return {};});
+    if(me && me.logged_in){ enterApp(me); }
+    else { localStorage.removeItem("tm_token"); showApp(false); }
+    throw new Error(data.error||"Please login");
+  }
+  if(!res.ok) throw new Error(data.error||"Something went wrong");
+  return data;
+}
+async function doLogin(){
+  var email=document.getElementById('loginEmail').value.trim();
+  var pw=document.getElementById('loginPassword').value;
+  try{
+    var d=await api("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})});
+    enterApp(d);
+  }catch(e){ showLoginError(e.message); }
+}
+async function doDemo(){
+  try{
+    var d=await api("/api/auth/demo",{method:"POST"});
+    enterApp(d);
+  }catch(e){ showLoginError(e.message); }
+}
+async function doSignup(){
+  var name=document.getElementById('suName').value.trim()||"Owner";
+  var brand=document.getElementById('suBrand').value.trim()||"My Brand";
+  var email=document.getElementById('suEmail').value.trim();
+  var pw=document.getElementById('suPassword').value;
+  try{
+    var d=await api("/api/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,brand:brand,email:email,password:pw})});
+    showLoginOk("Account created. Welcome, "+name+". Opening dashboard...");
+    setTimeout(function(){ enterApp(d); },800);
+  }catch(e){ showLoginError(e.message); }
+}
+async function doLogout(){
+  localStorage.removeItem("tm_token");
+  localStorage.removeItem("tm_user");
+  localStorage.removeItem("tm_admin");
+  localStorage.removeItem("tm_admin_token");
+  localStorage.removeItem("tm_impersonating");
+  await fetch("/api/auth/logout",{method:"POST"});
+  document.getElementById('impersonateBar').classList.add('hidden');
+  document.getElementById('adminNavTitle').classList.add('hidden');
+  document.getElementById('adminNavItem').classList.add('hidden');
+  document.getElementById('brandNavGroup').classList.remove('hidden');
+  document.getElementById('suspendedScreen').classList.add('hidden');
+  window.__inApp = false;
+  showApp(false);
+}
+function showApp(show){
+  document.getElementById('loginScreen').classList.toggle('hidden', show);
+  document.getElementById('appScreen').classList.toggle('hidden', !show);
+}
+function isAdminSession(){
+  if(localStorage.getItem("tm_admin")==="1") return true;
+  return !!localStorage.getItem("tm_admin_token");
+}
+function enterApp(d){
+  if(d && d.token){ localStorage.setItem("tm_token", d.token); }
+  if(d && d.email){
+    try{ localStorage.setItem("tm_user", JSON.stringify({name:d.name||"",email:d.email||"",brand:d.brand||"",is_admin:!!d.is_admin})); }catch(e){}
+  }
+  if(d && d.is_admin){ localStorage.setItem("tm_admin","1"); }
+  if(d && d.suspended){
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('suspendedScreen').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('suspendedScreen').classList.add('hidden');
+  var displayName = d.brand || (d.is_admin ? "TrueMargin Admin" : "My Brand");
+  document.getElementById('brandName').textContent=displayName;
+  document.getElementById('avatarLetter').textContent=(d.name||"A").charAt(0).toUpperCase();
+  document.getElementById('adminNavTitle').classList.toggle('hidden', !isAdminSession());
+  document.getElementById('adminNavItem').classList.toggle('hidden', !isAdminSession());
+  var imp = localStorage.getItem("tm_impersonating");
+  document.getElementById('impersonateBar').classList.toggle('hidden', !imp);
+  if(imp) document.getElementById('impersonateBrand').textContent = imp;
+  window.__inApp = true;
+  showApp(true);
+  // A pure admin (not looking at a brand) gets the admin panel, not brand data.
+  var pureAdmin = !!d.is_admin && !imp;
+  document.getElementById('brandNavGroup').classList.toggle('hidden', pureAdmin);
+  if(pureAdmin){ showView('admin'); return; }
+  if(imp){ showView('overview'); }
+  updatePlanBadge();
+  if(typeof loadOverview === "function"){ loadOverview(); }
+  loadAlertsCount();
+}
+// Calls that must go to the admin account even while impersonating a brand.
+async function adminApi(path, opts){
+  opts = opts || {};
+  var adminToken = localStorage.getItem("tm_admin_token") || localStorage.getItem("tm_token");
+  opts.headers = opts.headers || {};
+  opts.headers["Authorization"] = "Bearer " + adminToken;
+  if(localStorage.getItem("tm_admin_token")) opts.headers["X-Admin-Token"] = localStorage.getItem("tm_admin_token");
+  var res = await fetch(path, opts);
+  var data = await res.json().catch(function(){ return {}; });
+  if(res.status===403){ localStorage.removeItem("tm_admin"); localStorage.removeItem("tm_admin_token"); showApp(false); throw new Error(data.error||"Admin access only"); }
+  if(!res.ok) throw new Error(data.error||"Something went wrong");
+  return data;
+}
+async function loadOverview(){
+  document.getElementById('overviewLoading').classList.remove('hidden');
+  document.getElementById('overviewContent').classList.add('hidden');
+  try{
+    var d=await api("/api/overview");
+    if(d.need_login){ showApp(false); return; }
+    document.getElementById('ovSales').textContent=fmtRsShort(d.total_sales_paise);
+    document.getElementById('ovOrders').textContent=d.orders.toLocaleString('en-IN')+" orders in 17 days";
+    document.getElementById('ovKept').textContent=fmtRsShort(d.kept_paise);
+    document.getElementById('ovPer100').textContent="Out of every Rs 100 sold, you kept Rs "+d.per100;
+    document.getElementById('ovWaiting').textContent=fmtRsShort(d.payout_waiting_paise);
+    document.getElementById('ovLosing').textContent=d.losing_count+" products";
+    document.getElementById('ovLosingLoss').textContent="You lost "+fmtRs(d.losing_loss_paise)+" on these products";
+    document.getElementById('ovOld').textContent=fmtRsShort((d.inventory.old90||0)+(d.inventory.old60||0));
+    document.getElementById('ovExp').textContent=fmtRsShort(d.inventory.expiring||0);
+    // money bar
+    var total=d.total_sales_paise||1;
+    var keptPct=d.kept_paise/total*100;
+    var cogsPct=d.breakdown.cogs/total*100;
+    var commPct=d.breakdown.commission/total*100;
+    var promoPct=d.breakdown.promo/total*100;
+    var retPct=d.breakdown.returns/total*100;
+    document.getElementById('moneyBar').innerHTML=
+      '<div style="width:'+Math.max(0,keptPct)+'%;background:#16A34A"></div>'+
+      '<div style="width:'+cogsPct+'%;background:#3B82F6"></div>'+
+      '<div style="width:'+commPct+'%;background:#F59E0B"></div>'+
+      '<div style="width:'+promoPct+'%;background:#8B5CF6"></div>'+
+      '<div style="width:'+retPct+'%;background:#EF4444"></div>';
+    // platforms
+    var pb="";
+    d.platforms.forEach(function(p){
+      pb+='<tr><td><b>'+p.platform+'</b></td><td>'+fmtRs(p.revenue)+'</td><td>'+fmtRs(p.kept)+'</td><td><b>Rs '+p.per100+'</b></td><td><span class="'+pillClass(p.key)+'">'+p.result+'</span></td></tr>';
+    });
+    document.getElementById('platBody').innerHTML=pb;
+    // actions
+    var ab="";
+    d.top_actions.forEach(function(a){
+      ab+='<tr><td><b>'+a.title+'</b></td><td>'+a.detail+'</td><td><b>'+fmtRs(a.money_paise)+'</b></td></tr>';
+    });
+    document.getElementById('actionBody').innerHTML=ab;
+    document.getElementById('overviewLoading').classList.add('hidden');
+    document.getElementById('overviewContent').classList.remove('hidden');
+  }catch(e){ document.getElementById('overviewLoading').textContent=e.message; }
+}
+var allProducts=[];
+async function loadProducts(){
+  try{
+    var d=await api("/api/products");
+    allProducts=d.data;
+    renderProducts('all');
+  }catch(e){ document.getElementById('prodBody').innerHTML='<tr><td colspan="7">'+e.message+'</td></tr>'; }
+}
+function renderProducts(plat){
+  var rows=allProducts.filter(function(r){ return plat==='all'||r.platform===plat; });
+  var html="";
+  rows.forEach(function(r){
+    var keptHtml = r.kept_paise<0 ? '<span class="money-bad">Lost '+fmtRs(Math.abs(r.kept_paise))+'</span>' : (r.status_key==="amber" ? '<span class="money-warn">Kept '+fmtRs(r.kept_paise)+' only</span>' : '<span class="money-good">Kept '+fmtRs(r.kept_paise)+'</span>');
+    html+='<tr><td><span class="prod-name">'+r.product_name+'</span><br><span class="prod-code">Code: '+r.product_code+'</span></td><td>'+r.platform+'</td><td>'+r.city+'</td><td>'+fmtRs(r.revenue_paise)+'</td><td>'+keptHtml+'</td><td class="reason">'+r.reason+'</td><td><span class="'+pillClass(r.status_key)+'">'+r.status+'</span></td></tr>';
+  });
+  document.getElementById('prodBody').innerHTML=html||'<tr><td colspan="7">No products found for this platform.</td></tr>';
+}
+function filterProducts(plat, el){
+  document.querySelectorAll('#prodFilters .chip').forEach(function(c){ c.classList.remove('active'); });
+  el.classList.add('active');
+  renderProducts(plat);
+}
+async function loadStores(){
+  try{
+    var d=await api("/api/stores");
+    var html="";
+    d.stores.forEach(function(s){
+      html+='<div class="store-card '+s.key+'"><div class="store-head"><div><b>'+s.store_name+'</b><small>Store '+s.store_code+' - '+s.city+' city</small></div><span class="'+pillClass(s.key)+'">'+s.status+'</span></div>'+
+      '<div class="store-stats"><div class="store-stat"><small>Total Sales</small><b>'+fmtRs(s.revenue)+'</b></div><div class="store-stat"><small>Money Kept</small><b>'+fmtRs(s.kept)+' (Rs '+s.per100+' per Rs 100)</b></div>'+
+      '<div class="store-stat"><small>Old Stock</small><b>'+fmtRs(s.old_stock_paise)+'</b></div><div class="store-stat"><small>Expiring Pieces</small><b>'+s.expiring_units+'</b></div></div></div>';
+    });
+    document.getElementById('storeGrid').innerHTML=html;
+    var ch="";
+    d.cities.forEach(function(c){
+      ch+='<tr><td><b>'+c.city+'</b></td><td>'+c.stores+' stores</td><td>'+fmtRs(c.revenue)+'</td><td>'+fmtRs(c.kept)+'</td><td>'+fmtRs(c.old)+'</td></tr>';
+    });
+    document.getElementById('cityBody').innerHTML=ch;
+  }catch(e){ document.getElementById('storeGrid').innerHTML='<div class="loading">'+e.message+'</div>'; }
+}
+async function loadInventory(){
+  try{
+    var d=await api("/api/inventory");
+    var totalOld = d.all.reduce(function(a,r){ return a+(r.age_days>60?r.value_paise:0); },0);
+    var totalExp = d.expiring.reduce(function(a,r){ return a+r.value_paise; },0);
+    document.getElementById('invSummary').innerHTML=
+      '<div class="kpi"><div class="kpi-label">Old Stock (60+ days)</div><div class="kpi-value" style="color:#D97706">'+fmtRsShort(totalOld)+'</div><div class="kpi-sub">Selling slow. Move or discount.</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Expiring Soon</div><div class="kpi-value" style="color:#DC2626">'+fmtRsShort(totalExp)+'</div><div class="kpi-sub">'+d.expiring.length+' products will expire in 45 days</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Out of Stock</div><div class="kpi-value">'+d.out_of_stock.length+' products</div><div class="kpi-sub">Customers cannot buy these</div></div>';
+    var html="";
+    d.all.forEach(function(r){
+      html+='<tr><td><span class="prod-name">'+r.name+'</span><br><span class="prod-code">Code: '+r.code+'</span></td><td>'+r.store_name+'</td><td>'+r.on_hand+' pieces<br><b>'+fmtRs(r.value_paise)+'</b></td><td>'+r.age_days+' days old<br><small style="color:#64748B">Will last '+r.days_cover+' more days</small></td><td><span class="'+pillClass(r.key)+'">'+r.action+'</span></td></tr>';
+    });
+    document.getElementById('invBody').innerHTML=html;
+    var eh="";
+    d.expiring.forEach(function(r){ eh+='<tr><td><b>'+r.name+'</b></td><td>'+r.city+'</td><td>'+r.on_hand+'</td><td style="font-weight:800">'+r.expiry_in_days+' days</td></tr>'; });
+    document.getElementById('expBody').innerHTML=eh||'<tr><td colspan="4">No stock expiring soon.</td></tr>';
+    var oh="";
+    d.out_of_stock.forEach(function(r){ oh+='<tr><td><b>'+r.name+'</b></td><td>'+r.store_name+'</td><td>0</td><td>Send stock today</td></tr>'; });
+    document.getElementById('oosBody').innerHTML=oh||'<tr><td colspan="4">No out of stock products.</td></tr>';
+  }catch(e){ document.getElementById('invBody').innerHTML='<tr><td colspan="5">'+e.message+'</td></tr>'; }
+}
+async function loadPayouts(){
+  try{
+    var d=await api("/api/payouts");
+    var html="";
+    d.data.forEach(function(p){
+      var diffHtml = p.diff_paise===0 ? 'Rs 0' : '<span style="color:#DC2626;font-weight:800">Short by '+fmtRs(Math.abs(p.diff_paise))+'</span>';
+      html+='<tr><td><b>'+p.platform+'</b></td><td>'+fmtRs(p.expected_paise)+'</td><td>'+fmtRs(p.actual_paise)+'</td><td>'+diffHtml+'</td><td>'+p.reason+'</td><td><span class="'+pillClass(p.key)+'">'+p.status+'</span></td></tr>';
+    });
+    document.getElementById('payBody').innerHTML=html;
+  }catch(e){ document.getElementById('payBody').innerHTML='<tr><td colspan="6">'+e.message+'</td></tr>'; }
+}
+var allAlerts=[];
+async function loadAlerts(){
+  try{
+    var d=await api("/api/alerts");
+    allAlerts=d.data;
+    renderAlerts('all');
+    updateAlertCounts(d.open_count);
+  }catch(e){ document.getElementById('alertList').innerHTML='<div class="loading">'+e.message+'</div>'; }
+}
+async function loadAlertsCount(){
+  try{ var d=await api("/api/alerts"); updateAlertCounts(d.open_count); }catch(e){}
+}
+function updateAlertCounts(n){
+  document.getElementById('bellCount').textContent=n;
+  document.getElementById('navBadge').textContent=n;
+  if(n===0){ document.getElementById('navBadge').style.display='none'; }
+}
+function renderAlerts(cat){
+  var rows=allAlerts.filter(function(a){ return cat==='all'||a.severity===cat||a.category===cat; });
+  var html="";
+  rows.forEach(function(a){
+    var sevLabel = a.severity==="problem"?"Problem":(a.severity==="attention"?"Needs attention":"Good news");
+    var done = a.state!=="open";
+    html+='<div class="alert-card '+a.severity+(done?' done':'')+'" data-id="'+a.id+'"><div class="alert-tag"><span class="'+pillClass(a.severity==="problem"?"red":(a.severity==="attention"?"amber":"green"))+'">'+sevLabel+'</span><br><small style="color:#64748B">'+a.category+'</small></div>'+
+    '<div class="alert-body"><b>'+a.title+'</b><p>'+a.detail+' <b>What to do:</b> '+a.action_text+'. Owner: '+a.owner+'.</p></div>'+
+    '<div class="alert-actions"><button class="btn small primary" onclick="resolveAlert(\''+a.id+'\',this)">Mark as Done</button><button class="btn small" onclick="toast(\''+a.owner+' has been informed\')">Tell '+a.owner+'</button></div></div>';
+  });
+  document.getElementById('alertList').innerHTML=html||'<div class="loading">No alerts in this category.</div>';
+}
+function filterAlerts(cat, el){
+  document.querySelectorAll('#alertFilters .chip').forEach(function(c){ c.classList.remove('active'); });
+  el.classList.add('active');
+  renderAlerts(cat);
+}
+async function resolveAlert(id, btn){
+  try{
+    await api("/api/alerts/"+id+"/resolve",{method:"POST"});
+    btn.closest('.alert-card').classList.add('done');
+    btn.textContent='Marked as Done'; btn.disabled=true;
+    var d=await api("/api/alerts"); updateAlertCounts(d.open_count);
+    toast('Marked as done. Good job.');
+  }catch(e){ toast(e.message); }
+}
+async function loadDigest(){
+  try{
+    var d=await api("/api/digest");
+    var ph="";
+    d.platforms.forEach(function(p){
+      var per100 = p.revenue? Math.round(p.kept/p.revenue*100):0;
+      ph+='<li><span><b>'+p.platform+'</b> - Sales '+fmtRs(p.revenue)+', Kept '+fmtRs(p.kept)+'</span><b>Rs '+per100+' per Rs 100</b></li>';
+    });
+    var lh="";
+    d.losing.forEach(function(r){
+      lh+='<li><span><b>'+r.product_name+' losing money on '+r.platform+'.</b> Increase price or reduce discount.</span><b style="color:#DC2626">Lost '+fmtRs(Math.abs(r.kept_paise))+'</b></li>';
+    });
+    document.getElementById('digestBody').innerHTML=
+      '<div class="letter-section"><h3>Last week result</h3><ul class="letter-list">'+
+      '<li><span>Total Sales</span><b>'+fmtRs(d.total_sales_paise)+'</b></li>'+
+      '<li><span>Money You Kept</span><b>'+fmtRs(d.kept_paise)+' (Rs '+d.per100+' out of Rs 100)</b></li></ul></div>'+
+      '<div class="letter-section"><h3>Things you need to fix</h3><ul class="letter-list">'+lh+'</ul></div>'+
+      '<div class="letter-section"><h3>Platform-wise result</h3><ul class="letter-list">'+ph+'</ul></div>'+
+      '<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:16px"><b>Your focus for this week</b><p style="font-size:14px;color:#475569;margin-top:4px">Fix losing products, move old stock, send stock for out-of-stock products.</p></div>';
+  }catch(e){ document.getElementById('digestBody').innerHTML='<div class="loading">'+e.message+'</div>'; }
+}
+function downloadTemplate(){
+  window.location.href="/api/imports/template";
+}
+var lastJobId=null;
+async function uploadCSV(){
+  var file=document.getElementById('csvFile').files[0];
+  if(!file){ toast('Please choose a CSV file first'); return; }
+  var fd=new FormData(); fd.append('file', file);
+  try{
+    var res=await fetch("/api/imports",{method:"POST",body:fd});
+    var d=await res.json();
+    if(!res.ok) throw new Error(d.error||"Upload failed");
+    lastJobId=d.job_id;
+    var html='<div class="card" style="margin-top:14px"><h2>Check result</h2><p class="sub">Total rows: '+d.rows_total+' - Correct: '+d.rows_valid+' - Need fixing: '+d.rows_rejected+'</p>';
+    if(d.errors && d.errors.length){
+      html+='<div class="error-box"><b>Please fix these rows:</b><ul>';
+      d.errors.forEach(function(e){ html+='<li>Row '+e.row+' - '+e.column+': "'+e.raw+'" - '+e.error+(e.suggestion?' - '+e.suggestion:'')+'</li>'; });
+      html+='</ul></div>';
+    } else {
+      html+='<div class="login-ok">All rows are correct. You can add them now.</div>';
+    }
+    if(d.rows_valid>0){
+      html+='<button class="btn primary" style="margin-top:12px" onclick="commitImport()">Add '+d.rows_valid+' Correct Rows to Dashboard</button>';
+    }
+    html+='</div>';
+    document.getElementById('importResult').innerHTML=html;
+  }catch(e){ document.getElementById('importResult').innerHTML='<div class="error-box">'+e.message+'</div>'; }
+}
+async function commitImport(){
+  if(!lastJobId) return;
+  try{
+    var d=await api("/api/imports/"+lastJobId+"/commit",{method:"POST"});
+    document.getElementById('importResult').innerHTML='<div class="login-ok" style="margin-top:14px">'+d.message+' <button class="btn small primary" onclick="showView(\'overview\');loadOverview()">See Updated Dashboard</button></div>';
+    toast(d.message);
+  }catch(e){ toast(e.message); }
+}
+async function runSim(){
+  var mrp=+document.getElementById('mrpSlider').value;
+  var promo=+document.getElementById('promoSlider').value;
+  var comm=+document.getElementById('commSlider').value;
+  document.getElementById('mrpVal').textContent='Rs '+mrp;
+  document.getElementById('promoVal').textContent=promo+'%';
+  document.getElementById('commVal').textContent=comm+'%';
+  try{
+    var d=await api("/api/simulate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mrp:mrp*100,promo_pct:promo,comm_pct:comm,cost:17500})});
+    var keptEl=document.getElementById('simKept');
+    keptEl.textContent=(d.kept_per_unit>=0?'+Rs ':'-Rs ')+Math.abs(Math.round(d.kept_per_unit/100));
+    keptEl.style.color=d.kept_per_unit>=0?'#16A34A':'#DC2626';
+    document.getElementById('simPer100').textContent='Out of Rs 100, you keep '+d.per100;
+    var adv=document.getElementById('simAdvice');
+    if(d.kept_per_unit<0){ adv.style.background='#FEF2F2'; adv.style.borderColor='#FECACA'; adv.textContent='Still losing money. Try price Rs 599 and discount 10%.'; }
+    else if(d.per100<15){ adv.style.background='#FFFBEB'; adv.style.borderColor='#FDE68A'; adv.textContent='Making money but very little. Consider small price increase.'; }
+    else { adv.style.background='#F0FDF4'; adv.style.borderColor='#BBF7D0'; adv.textContent='Good result. This price and discount will make good money.'; }
+  }catch(e){}
+}
+async function updatePlanBadge(){
+  try{ var d=await api("/api/billing/status"); document.getElementById('planBadge').textContent="Plan: "+d.plan_name; }catch(e){}
+}
+async function loadBilling(){
+  try{
+    var st=await api("/api/billing/status");
+    var pl=await api("/api/billing/plans");
+    document.getElementById('billingStatus').innerHTML=
+      '<p style="font-size:15px">Current plan: <b>'+st.plan_name+'</b> - '+fmtRs(st.price_paise)+' per month - Status: '+st.status+'</p>'+
+      '<p style="font-size:13px;color:#64748B;margin-top:6px">Allowed platforms: '+st.allowed_platforms.join(", ")+' - File uploads used: '+st.usage.imports_used+' / '+st.limits.imports_per_month+' - Stores: '+st.usage.stores+' / '+st.limits.stores_limit+'</p>'+
+      (st.demo_mode?'<div class="login-ok" style="margin-top:10px">Demo mode: Razorpay test keys not set. Payments are simulated. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to go live.</div>':'<div class="login-ok" style="margin-top:10px">Razorpay live mode: real payments enabled.</div>');
+    var html="";
+    pl.plans.forEach(function(p){
+      var featured = p.key==="pro" ? ' style="border-color:#16A34A;background:#F0FDF4"' : '';
+      var btn = p.current ? '<button class="btn" disabled>Current Plan</button>' : '<button class="btn primary" onclick="checkoutPlan(\''+p.key+'\')">Choose '+p.name+'</button>';
+      html+='<div class="card"'+featured+'><h2>'+p.name+(p.key==="pro"?' - Most Popular':'')+'</h2><div style="font-size:26px;font-weight:800">'+fmtRs(p.price_paise)+'<small style="font-size:13px;color:#64748B"> / month</small></div><p class="sub">'+p.desc+'</p><ul style="font-size:13px;color:#475569;padding-left:18px;margin-bottom:12px"><li>'+p.platforms+' platforms</li><li>'+p.stores_limit+' stores</li><li>'+p.imports_per_month+' uploads per month</li><li>Slack: '+(p.slack?'Yes':'No')+' - WhatsApp: '+(p.whatsapp?'Yes':'No')+'</li></ul>'+btn+'</div>';
+    });
+    document.getElementById('planCards').innerHTML=html;
+  }catch(e){ document.getElementById('billingStatus').innerHTML='<div class="login-error">'+e.message+'</div>'; }
+}
+async function checkoutPlan(plan){
+  try{
+    var d=await api("/api/billing/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:plan})});
+    if(d.demo_mode){
+      if(!confirm("Demo checkout for "+plan+" ("+fmtRs(d.amount_paise)+"/month)?\nOrder: "+d.order_id+"\n\nClick OK to simulate successful payment and activate plan.")) return;
+      var v=await api("/api/billing/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:plan})});
+      toast(v.message); updatePlanBadge(); loadBilling();
+      return;
+    }
+    // Live mode: open the Razorpay payment popup
+    await openRazorpayCheckout(d, plan);
+  }catch(e){ toast(e.message); }
+}
+function loadRazorpayScript(){
+  return new Promise(function(resolve,reject){
+    if(window.Razorpay){ resolve(); return; }
+    var s=document.createElement('script');
+    s.src='https://checkout.razorpay.com/v1/checkout.js';
+    s.onload=resolve;
+    s.onerror=function(){ reject(new Error('Could not load Razorpay. Check your internet connection.')); };
+    document.head.appendChild(s);
+  });
+}
+function openRazorpayCheckout(order, plan){
+  return loadRazorpayScript().then(function(){
+    var me={};
+    try{ me=JSON.parse(localStorage.getItem("tm_user")||"{}"); }catch(e){}
+    var opts={
+      key: order.key_id,
+      amount: order.amount_paise,
+      currency: "INR",
+      name: "TrueMargin",
+      description: TrueMarginPlanName(plan)+" plan - monthly",
+      order_id: order.order_id,
+      prefill: { name: me.name||"", email: me.email||"", contact: "" },
+      theme: { color: "#16A34A" },
+      modal: { ondismiss: function(){ toast("Payment cancelled."); } },
+      handler: async function(response){
+        try{
+          var v=await api("/api/billing/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+            plan: plan,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature
+          })});
+          toast(v.message || "Payment done. Plan activated.");
+          updatePlanBadge(); loadBilling(); loadOverview();
+        }catch(e){ toast("Payment received but verification failed: "+e.message); }
+      }
+    };
+    var rzp=new window.Razorpay(opts);
+    rzp.on('payment.failed', function(response){
+      toast("Payment failed: "+((response.error&&response.error.description)||"Please try again."));
+    });
+    rzp.open();
+  });
+}
+function TrueMarginPlanName(plan){
+  var map={starter:"Starter",pro:"Pro",scale:"Scale"};
+  return map[plan]||"Pro";
+}
+function toggleAdminLogin(){
+  document.getElementById('adminLoginBox').classList.toggle('hidden');
+}
+async function doAdminLogin(){
+  var email=document.getElementById('adminEmail').value.trim();
+  var pw=document.getElementById('adminPassword').value;
+  try{
+    var res=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})});
+    var d=await res.json().catch(function(){return {};});
+    if(!res.ok) throw new Error(d.error||"Login failed");
+    enterApp(d);
+    toast("Welcome, admin.");
+  }catch(e){ showLoginError(e.message); }
+}
+async function loadAdminStats(){
+  try{
+    var d=await adminApi("/api/admin/stats");
+    var kpi=document.getElementById('adminStats');
+    var names={starter:"Starter",pro:"Pro",scale:"Scale"};
+    var plans="";
+    for(var k in names){ plans+='<div class="kpi"><div class="kpi-label">'+names[k]+'</div><div class="kpi-value">'+d.plan_counts[k]+'</div><div class="kpi-sub">brands</div></div>'; }
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Total Brands</div><div class="kpi-value">'+d.brands+'</div><div class="kpi-sub">'+d.active_brands+' active - '+d.suspended_brands+' suspended</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Monthly Revenue</div><div class="kpi-value">'+fmtRsShort(d.monthly_revenue_paise)+'</div><div class="kpi-sub">across all active brands</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Open Alerts</div><div class="kpi-value">'+d.open_alerts+'</div><div class="kpi-sub">need attention</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Total Sales</div><div class="kpi-value">'+fmtRsShort(d.total_sales_paise)+'</div><div class="kpi-sub">all brands</div></div>';
+    document.getElementById('adminPlanStats').innerHTML = plans;
+  }catch(e){ document.getElementById('adminStats').innerHTML='<div class="error-box">'+e.message+'</div>'; }
+}
+async function exportAdminCsv(){
+  var q=document.getElementById('adminSearch').value.trim();
+  var plan=document.getElementById('adminPlanFilter').value;
+  var url="/api/admin/brands?q="+encodeURIComponent(q)+"&plan="+encodeURIComponent(plan);
+  try{
+    var d=await adminApi(url);
+    if(!d.data.length){ toast("No brands to export"); return; }
+    var head=["Brand","Owner","Email","Plan","Status","Stores","Sales (Rs)","Kept (Rs)","Kept per Rs 100","Open alerts","Joined"];
+    var rows=d.data.map(function(b){
+      return [b.brand_name,b.owner_name,b.email,b.plan,b.plan_status,b.stores,
+        Math.round(b.sales_paise/100),Math.round(b.kept_paise/100),b.per100,b.open_alerts,b.created_at];
+    });
+    var csv=head.join(",")+"\n"+rows.map(function(r){
+      return r.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(",");
+    }).join("\n");
+    var blob=new Blob([csv],{type:"text/csv"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="truemargin-brands.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Exported "+rows.length+" brands");
+  }catch(e){ toast(e.message); }
+}
+async function loadAdminBrands(){
+  try{
+    var q=document.getElementById('adminSearch').value.trim();
+    var plan=document.getElementById('adminPlanFilter').value;
+    var url="/api/admin/brands?q="+encodeURIComponent(q)+"&plan="+encodeURIComponent(plan);
+    var d=await adminApi(url);
+    var body=document.getElementById('adminBrandBody');
+    if(!d.data.length){ body.innerHTML='<tr><td colspan="9" class="loading">No brands found.</td></tr>'; return; }
+    var html="";
+    d.data.forEach(function(b){
+      var pill = b.plan_status==="suspended" ? '<span class="pill grey">Suspended</span>' : '<span class="pill green">Active</span>';
+      html+='<tr data-bid="'+b.id+'">'+
+        '<td><b>'+b.brand_name+'</b></td>'+
+        '<td>'+b.owner_name+'<br><small style="color:#94A3B8">'+b.email+'</small></td>'+
+        '<td><select onchange="setAdminPlan(\''+b.id+'\',this.value)" style="padding:6px 8px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px">'+
+          '<option value="starter"'+(b.plan==="starter"?" selected":"")+'>Starter</option>'+
+          '<option value="pro"'+(b.plan==="pro"?" selected":"")+'>Pro</option>'+
+          '<option value="scale"'+(b.plan==="scale"?" selected":"")+'>Scale</option>'+
+        '</select></td>'+
+        '<td>'+b.stores+'</td>'+
+        '<td>'+fmtRsShort(b.sales_paise)+'</td>'+
+        '<td class="'+(b.kept_paise<0?"money-bad":"money-good")+'">'+fmtRsShort(b.kept_paise)+' <small style="color:#94A3B8">Rs '+b.per100+'</small></td>'+
+        '<td>'+b.open_alerts+'</td>'+
+        '<td>'+pill+'</td>'+
+        '<td style="white-space:nowrap">'+
+          '<button class="btn small primary" onclick="impersonateBrand(\''+b.id+'\')">Login as brand</button> '+
+          '<button class="btn small" onclick="showAdminBrand(\''+b.id+'\')">Details</button> '+
+          (b.plan_status==="suspended"
+            ? '<button class="btn small" onclick="setAdminStatus(\''+b.id+'\',\'active\')">Activate</button>'
+            : '<button class="btn small" onclick="setAdminStatus(\''+b.id+'\',\'suspended\')">Suspend</button>')+
+        '</td></tr>';
+    });
+    body.innerHTML=html;
+  }catch(e){ document.getElementById('adminBrandBody').innerHTML='<tr><td colspan="9"><div class="error-box">'+e.message+'</div></td></tr>'; }
+}
+async function showAdminBrand(id){
+  try{
+    var b=await adminApi("/api/admin/brand/"+id);
+    var box=document.getElementById('adminDetail');
+    box.classList.remove('hidden');
+    box.innerHTML='<h2>'+b.brand_name+'</h2><p class="sub">Owner: '+b.owner_name+' ('+b.email+') - Joined '+b.created_at+'</p>'+
+      '<div class="kpi-grid">'+
+      '<div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-value">'+b.plan+'</div><div class="kpi-sub">'+b.plan_status+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Stores</div><div class="kpi-value">'+b.stores+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Products</div><div class="kpi-value">'+b.products+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Payouts</div><div class="kpi-value">'+b.payouts+'</div></div></div>'+
+      '<p style="font-size:13px;color:#64748B">Payment ids: '+((b.subscription&&b.subscription.razorpay_payment_id)||"none")+'</p>';
+    try{ box.scrollIntoView({behavior:'smooth'}); }catch(e){}
+  }catch(e){ toast(e.message); }
+}
+async function setAdminPlan(id, plan){
+  try{
+    var d=await adminApi("/api/admin/brand/"+id+"/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:plan})});
+    toast(d.message); loadAdminBrands(); loadAdminStats();
+  }catch(e){ toast(e.message); loadAdminBrands(); }
+}
+async function setAdminStatus(id, status){
+  if(!confirm((status==="suspended"?"Suspend this brand? They will see their account is suspended.":"Activate this brand?"))) return;
+  try{
+    var d=await adminApi("/api/admin/brand/"+id+"/status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:status})});
+    toast(d.message); loadAdminBrands(); loadAdminStats();
+  }catch(e){ toast(e.message); }
+}
+async function impersonateBrand(id){
+  if(!confirm("Log in as this brand? You will see their dashboard exactly as they do.")) return;
+  try{
+    var d=await adminApi("/api/admin/brand/"+id+"/impersonate",{method:"POST"});
+    localStorage.setItem("tm_admin_token", localStorage.getItem("tm_token"));
+    localStorage.setItem("tm_token", d.token);
+    localStorage.setItem("tm_impersonating", d.brand);
+    enterApp(d);
+    toast("Now viewing "+d.brand);
+  }catch(e){ toast(e.message); }
+}
+async function leaveBrand(){
+  try{
+    var adminToken=localStorage.getItem("tm_admin_token");
+    var res=await fetch("/api/admin/leave",{method:"POST",headers:{"X-Admin-Token":adminToken}});
+    var d=await res.json().catch(function(){return {};});
+    if(!res.ok) throw new Error(d.error||"Could not return to admin");
+    localStorage.setItem("tm_token", d.token);
+    localStorage.removeItem("tm_admin_token");
+    localStorage.removeItem("tm_impersonating");
+    localStorage.setItem("tm_admin","1");
+    var me=await fetch("/api/auth/me",{headers:{"Authorization":"Bearer "+d.token}}).then(function(r){return r.json();}).catch(function(){return {};});
+    enterApp(me.logged_in ? me : {email:"admin@truemargin.in",name:"TrueMargin Admin",brand:"TrueMargin Admin",is_admin:true,token:d.token});
+    showView("admin"); loadAdminStats(); loadAdminBrands();
+    toast("Back in the admin panel.");
+  }catch(e){ toast(e.message); }
+}
+async function loadDigestSettings(){
+  try{
+    var d=await api("/api/digest/settings");
+    document.getElementById('dgEmailOn').checked=!!d.email_enabled;
+    document.getElementById('dgEmailTo').value=d.email_to||"";
+    document.getElementById('dgSlackOn').checked=!!d.slack_enabled;
+    document.getElementById('dgSlackUrl').value=d.slack_webhook||"";
+    document.getElementById('dgWaOn').checked=!!d.whatsapp_enabled;
+    document.getElementById('dgWaTo').value=d.whatsapp_to||"";
+  }catch(e){}
+}
+async function saveDigestSettings(){
+  var body={email_enabled:document.getElementById('dgEmailOn').checked,email_to:document.getElementById('dgEmailTo').value,slack_enabled:document.getElementById('dgSlackOn').checked,slack_webhook:document.getElementById('dgSlackUrl').value,whatsapp_enabled:document.getElementById('dgWaOn').checked,whatsapp_to:document.getElementById('dgWaTo').value,send_day:"Monday 8 AM"};
+  try{
+    var d=await api("/api/digest/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    document.getElementById('digestMsg').innerHTML='<div class="login-ok">'+d.message+'</div>';
+  }catch(e){ document.getElementById('digestMsg').innerHTML='<div class="login-error">'+e.message+'</div>'; }
+}
+async function sendDigest(channel){
+  try{
+    var d=await api("/api/digest/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel:channel})});
+    document.getElementById('digestMsg').innerHTML='<div class="login-ok"><b>'+channel.toUpperCase()+' - '+d.status+'</b><br>'+d.note+'<br><br><span style="white-space:pre-wrap;font-size:12px">'+d.preview+'</span></div>';
+    loadDigestLogs();
+  }catch(e){ document.getElementById('digestMsg').innerHTML='<div class="login-error">'+e.message+'</div>'; }
+}
+async function loadDigestLogs(){
+  try{
+    var d=await api("/api/digest/logs");
+    if(!d.data.length){ document.getElementById('digestLogs').innerHTML='<p style="font-size:13px;color:#64748B">No sends yet.</p>'; return; }
+    var html="";
+    d.data.forEach(function(l){ html+='<div style="border:1px solid #E2E8F0;border-radius:10px;padding:10px;margin-bottom:8px"><b>'+l.channel+'</b> - '+l.status+'<br><small style="color:#64748B">'+l.created_at+' - '+(l.destination||'no destination set')+'</small></div>'; });
+    document.getElementById('digestLogs').innerHTML=html;
+  }catch(e){}
+}
+// check login on load
+(async function(){
+  var token = localStorage.getItem("tm_token");
+  if(window.__inApp){ return; }          // already logged in this session
+  if(!token){ return; }                   // nothing to restore
+  var hdr = {headers:{"Authorization":"Bearer "+token}};
+  var d = await fetch("/api/auth/me", hdr).then(function(r){ return r.json(); }).catch(function(){ return {}; });
+  if(d.logged_in){ enterApp(d); return; }
+  // Some hosts strip/deny cookies; try a protected call with the stored token.
+  var me2 = await fetch("/api/overview", hdr).then(function(r){ return r.json(); }).catch(function(){ return {}; });
+  if(me2 && me2.brand){ d = await fetch("/api/auth/me", hdr).then(function(r){ return r.json(); }).catch(function(){ return {}; }); enterApp(d.logged_in ? d : me2); }
+  else if(!window.__inApp){ localStorage.removeItem("tm_token"); }
+})();
+</script>
+</body>
+</html>

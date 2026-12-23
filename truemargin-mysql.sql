@@ -2,7 +2,12 @@
 -- TrueMargin - Quick Commerce Lifeline Dashboard
 -- MySQL database (schema + demo data)
 -- Import in phpMyAdmin: choose your database -> Import -> this file
--- Engine: InnoDB, charset utf8mb4
+--
+-- WARNING: this deletes and replaces all TrueMargin tables. For a site that
+-- already runs, import truemargin-mysql-update.sql instead.
+--
+-- Engine: InnoDB, charset utf8mb4, ROW_FORMAT=DYNAMIC (MySQL 5.6 compatible)
+-- After importing, run `php artisan migrate --force` for forward migrations.
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -23,7 +28,7 @@ CREATE TABLE `users` (
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY `users_email_unique` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `users` (`id`, `email`, `password_hash`, `name`, `created_at`, `updated_at`, `is_admin`) VALUES
   ('9c65dae1-ada3-4b91-b266-2704ecf0047d', 'admin@truemargin.in', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'TrueMargin Admin', '2026-12-22 07:34:02', '2026-12-22 07:34:02', 1),
@@ -36,7 +41,7 @@ CREATE TABLE `password_reset_tokens` (
   `email` VARCHAR(255) NOT NULL PRIMARY KEY,
   `token` VARCHAR(255) NOT NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 --
 -- Table `sessions`
@@ -51,7 +56,7 @@ CREATE TABLE `sessions` (
   `last_activity` INT NOT NULL,
   KEY `sessions_user_id_index` (`user_id`),
   KEY `sessions_last_activity_index` (`last_activity`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 --
 -- Table `workspaces`
@@ -65,7 +70,7 @@ CREATE TABLE `workspaces` (
   `plan_status` VARCHAR(255) NOT NULL DEFAULT 'active',
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `workspaces` (`id`, `user_id`, `brand_name`, `plan`, `plan_status`, `created_at`, `updated_at`) VALUES
   ('4e5e4690-245a-4613-89ab-2dc7545e06b2', 'ea812b90-3e0c-48b2-ba52-78a7c7c74060', 'GlowPure Naturals', 'pro', 'active', '2026-12-22 07:34:02', '2026-12-22 07:34:02');
@@ -81,7 +86,7 @@ CREATE TABLE `channels` (
   `last_sync` VARCHAR(255) NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `channels` (`id`, `workspace_id`, `name`, `status`, `last_sync`, `created_at`, `updated_at`) VALUES
   ('24c8a93d-78e8-4092-adca-94e628346eea', '4e5e4690-245a-4613-89ab-2dc7545e06b2', 'Blinkit', 'connected', '12 minutes ago', '2026-12-22 07:34:03', '2026-12-22 07:34:03'),
@@ -102,7 +107,7 @@ CREATE TABLE `products` (
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY `products_workspace_code_unique` (`workspace_id`, `code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `products` (`id`, `workspace_id`, `code`, `name`, `mrp_paise`, `cost_paise`, `created_at`, `updated_at`) VALUES
   ('25f16a21-328f-4840-96f1-617e988be906', '4e5e4690-245a-4613-89ab-2dc7545e06b2', 'GC-VC-30', 'Vitamin C Serum 30ml', 49900, 17500, '2026-12-22 07:34:03', '2026-12-22 07:34:03'),
@@ -127,7 +132,7 @@ CREATE TABLE `stores` (
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY `stores_workspace_code_unique` (`workspace_id`, `store_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `stores` (`id`, `workspace_id`, `channel_id`, `store_code`, `name`, `city`, `created_at`, `updated_at`) VALUES
   ('35bf4a41-b68d-49ce-8e34-f841a1eb46dc', '4e5e4690-245a-4613-89ab-2dc7545e06b2', '24c8a93d-78e8-4092-adca-94e628346eea', 'BS-101', 'Blinkit - Ghaziabad', 'Ghaziabad', '2026-12-22 07:34:03', '2026-12-22 07:34:03'),
@@ -159,7 +164,7 @@ CREATE TABLE `charge_entries` (
   `external_ref` VARCHAR(255) NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `charge_entries` (`id`, `workspace_id`, `channel_id`, `product_id`, `store_id`, `charge_type`, `amount_paise`, `occurred_at`, `source`, `external_ref`, `created_at`, `updated_at`) VALUES
   ('3f8eb8e5-66fa-4bf6-9e54-4ab60838e57b', '4e5e4690-245a-4613-89ab-2dc7545e06b2', 'e32f7652-4824-4ed8-ac56-6d16741badb8', '25f16a21-328f-4840-96f1-617e988be906', 'c28654f6-9ab9-4426-abea-0f1de144a671', 'gross_sales', 96000000, '2025-12-10', 'seed', 'GC-VC-30-Zepto-gross_sales', '2026-12-22 07:34:03', '2026-12-22 07:34:03'),
@@ -259,7 +264,7 @@ CREATE TABLE `inventory` (
   `velocity_per_day` DOUBLE NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `inventory` (`id`, `workspace_id`, `store_id`, `product_id`, `on_hand`, `age_days`, `expiry_in_days`, `value_paise`, `velocity_per_day`, `created_at`, `updated_at`) VALUES
   ('375aee50-d7fd-4a20-8ec2-78f79b0e1086', '4e5e4690-245a-4613-89ab-2dc7545e06b2', '35bf4a41-b68d-49ce-8e34-f841a1eb46dc', 'b1b7b6a8-621f-4327-8d16-43a4c860779f', 420, 142, 28, 14700000, 3, '2026-12-22 07:34:05', '2026-12-22 07:34:05'),
@@ -287,7 +292,7 @@ CREATE TABLE `payouts` (
   `due_date` VARCHAR(255) NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `payouts` (`id`, `workspace_id`, `channel_id`, `period_label`, `expected_paise`, `actual_paise`, `reason`, `due_date`, `created_at`, `updated_at`) VALUES
   ('6a73ac12-8596-4e80-a258-6dc35235f938', '4e5e4690-245a-4613-89ab-2dc7545e06b2', '24c8a93d-78e8-4092-adca-94e628346eea', '1-17 Dec', 48000000, 48000000, 'Full payment received', '2025-12-19', '2026-12-22 07:34:05', '2026-12-22 07:34:05'),
@@ -310,7 +315,7 @@ CREATE TABLE `alerts` (
   `state` VARCHAR(255) NOT NULL DEFAULT 'open',
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `alerts` (`id`, `workspace_id`, `severity`, `category`, `title`, `detail`, `action_text`, `owner`, `state`, `created_at`, `updated_at`) VALUES
   ('6eedffff-f62b-473e-b291-cf844d6dd110', '4e5e4690-245a-4613-89ab-2dc7545e06b2', 'problem', 'product', 'Vitamin C Serum is losing money on Zepto for 7 days', 'You sold Rs 9.6 Lakh but lost Rs 96,000. Reason: Platform takes 40% and you give 18% discount. What to do: Increase price to Rs 599 or reduce discount to 10%.', 'Fix price or discount', 'Priya', 'open', '2026-12-22 07:34:05', '2026-12-22 07:34:05'),
@@ -334,7 +339,7 @@ CREATE TABLE `import_jobs` (
   `errors_json` TEXT NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 --
 -- Table `subscriptions`
@@ -351,7 +356,7 @@ CREATE TABLE `subscriptions` (
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY `subscriptions_workspace_unique` (`workspace_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `subscriptions` (`id`, `workspace_id`, `plan`, `status`, `razorpay_order_id`, `razorpay_payment_id`, `current_period_end`, `created_at`, `updated_at`) VALUES
   ('ee2bb47f-8417-459c-a687-c2040cc51ea8', '4e5e4690-245a-4613-89ab-2dc7545e06b2', 'pro', 'active', NULL, NULL, NULL, '2026-12-22 07:34:05', '2026-12-22 07:34:05');
@@ -372,7 +377,7 @@ CREATE TABLE `digest_subscriptions` (
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
   UNIQUE KEY `digest_subs_workspace_unique` (`workspace_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `digest_subscriptions` (`id`, `workspace_id`, `email_enabled`, `email_to`, `slack_enabled`, `slack_webhook`, `whatsapp_enabled`, `whatsapp_to`, `send_day`, `created_at`, `updated_at`) VALUES
   ('9c7ff4f4-4c05-4a61-989e-6d5261e8d63c', '4e5e4690-245a-4613-89ab-2dc7545e06b2', 1, 'demo@truemargin.in', 0, '', 0, '', 'Monday 8 AM', '2026-12-22 07:34:06', '2026-12-22 07:34:06');
@@ -389,7 +394,408 @@ CREATE TABLE `digest_logs` (
   `message_preview` TEXT NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `cache`
+--
+DROP TABLE IF EXISTS `cache`;
+CREATE TABLE `cache` (
+  `key` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `value` MEDIUMTEXT NOT NULL,
+  `expiration` INT NOT NULL,
+  KEY `cache_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `cache_locks`
+--
+DROP TABLE IF EXISTS `cache_locks`;
+CREATE TABLE `cache_locks` (
+  `key` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `owner` VARCHAR(255) NOT NULL,
+  `expiration` INT NOT NULL,
+  KEY `cache_locks_expiration_index` (`expiration`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `jobs`
+--
+DROP TABLE IF EXISTS `jobs`;
+CREATE TABLE `jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `queue` VARCHAR(255) NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `attempts` TINYINT UNSIGNED NOT NULL,
+  `reserved_at` INT UNSIGNED NULL DEFAULT NULL,
+  `available_at` INT UNSIGNED NOT NULL,
+  `created_at` INT UNSIGNED NOT NULL,
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `job_batches`
+--
+DROP TABLE IF EXISTS `job_batches`;
+CREATE TABLE `job_batches` (
+  `id` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `total_jobs` INT NOT NULL,
+  `pending_jobs` INT NOT NULL,
+  `failed_jobs` INT NOT NULL,
+  `failed_job_ids` LONGTEXT NOT NULL,
+  `options` MEDIUMTEXT NULL,
+  `cancelled_at` INT NULL DEFAULT NULL,
+  `created_at` INT NOT NULL,
+  `finished_at` INT NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `failed_jobs`
+--
+DROP TABLE IF EXISTS `failed_jobs`;
+CREATE TABLE `failed_jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `uuid` VARCHAR(255) NOT NULL,
+  `connection` TEXT NOT NULL,
+  `queue` TEXT NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `exception` LONGTEXT NOT NULL,
+  `failed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `competitor_watches`
+--
+DROP TABLE IF EXISTS `competitor_watches`;
+CREATE TABLE `competitor_watches` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `product_id` VARCHAR(36) NULL DEFAULT NULL,
+  `kind` VARCHAR(10) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `category_id` VARCHAR(100) NULL DEFAULT NULL,
+  `platforms` TEXT NOT NULL,
+  `places` TEXT NOT NULL,
+  `pack_qty` DECIMAL(10,2) NULL DEFAULT NULL,
+  `pack_unit` VARCHAR(5) NULL DEFAULT NULL,
+  `every_hours` INT NOT NULL DEFAULT 24,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `competitor_watches_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `competitor_products`
+--
+DROP TABLE IF EXISTS `competitor_products`;
+CREATE TABLE `competitor_products` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `watch_id` VARCHAR(36) NOT NULL,
+  `source` VARCHAR(20) NOT NULL,
+  `platform` VARCHAR(40) NOT NULL,
+  `external_id` VARCHAR(100) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `brand` VARCHAR(255) NULL DEFAULT NULL,
+  `pack_label` VARCHAR(255) NULL DEFAULT NULL,
+  `pack_qty` DECIMAL(10,2) NULL DEFAULT NULL,
+  `pack_unit` VARCHAR(5) NULL DEFAULT NULL,
+  `url` TEXT NULL,
+  `role` VARCHAR(10) NOT NULL DEFAULT 'rival',
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY `competitor_products_watch_id_platform_external_id_unique` (`watch_id`, `platform`, `external_id`),
+  KEY `competitor_products_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `competitor_prices`
+--
+DROP TABLE IF EXISTS `competitor_prices`;
+CREATE TABLE `competitor_prices` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `competitor_product_id` VARCHAR(36) NOT NULL,
+  `pincode` VARCHAR(6) NOT NULL,
+  `price_paise` INT NOT NULL,
+  `mrp_paise` INT NULL DEFAULT NULL,
+  `in_stock` TINYINT(1) NOT NULL DEFAULT 1,
+  `previous_price_paise` INT NULL DEFAULT NULL,
+  `is_current` TINYINT(1) NOT NULL DEFAULT 1,
+  `first_seen_at` TIMESTAMP NULL DEFAULT NULL,
+  `last_seen_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `competitor_prices_competitor_product_id_pincode_index` (`competitor_product_id`, `pincode`),
+  KEY `competitor_prices_workspace_id_is_current_index` (`workspace_id`, `is_current`),
+  KEY `competitor_prices_workspace_id_first_seen_at_index` (`workspace_id`, `first_seen_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `price_checks`
+--
+DROP TABLE IF EXISTS `price_checks`;
+CREATE TABLE `price_checks` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `watch_id` VARCHAR(36) NULL DEFAULT NULL,
+  `platform` VARCHAR(40) NOT NULL,
+  `pincode` VARCHAR(6) NOT NULL,
+  `source` VARCHAR(20) NOT NULL,
+  `status` VARCHAR(10) NOT NULL,
+  `items_found` INT NOT NULL DEFAULT 0,
+  `credits_used` INT NOT NULL DEFAULT 0,
+  `error` VARCHAR(255) NULL DEFAULT NULL,
+  `checked_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `price_checks_workspace_id_checked_at_index` (`workspace_id`, `checked_at`),
+  KEY `price_checks_watch_id_platform_pincode_index` (`watch_id`, `platform`, `pincode`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `price_credit_accounts`
+--
+DROP TABLE IF EXISTS `price_credit_adjustments`;
+DROP TABLE IF EXISTS `price_credit_accounts`;
+CREATE TABLE `price_credit_accounts` (
+  `workspace_id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `credit_limit` INT UNSIGNED NOT NULL,
+  `updated_by` VARCHAR(36) NULL DEFAULT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `price_credit_adjustments`
+--
+CREATE TABLE `price_credit_adjustments` (
+  `id` VARCHAR(36) NOT NULL PRIMARY KEY,
+  `workspace_id` VARCHAR(36) NOT NULL,
+  `admin_user_id` VARCHAR(36) NULL DEFAULT NULL,
+  `amount` INT NOT NULL,
+  `previous_limit` INT UNSIGNED NOT NULL,
+  `new_limit` INT UNSIGNED NOT NULL,
+  `reason` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NULL DEFAULT NULL,
+  `updated_at` TIMESTAMP NULL DEFAULT NULL,
+  KEY `price_credit_adjustments_workspace_id_index` (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_settings`
+--
+DROP TABLE IF EXISTS `api_settings`;
+CREATE TABLE `api_settings` (
+  `id` int(10) unsigned NOT NULL,
+  `api_key` text COLLATE utf8mb4_unicode_ci,
+  `provider_cost_paise_per_credit` int(10) unsigned NOT NULL DEFAULT '20',
+  `markup_paise_per_credit` int(10) unsigned NOT NULL DEFAULT '10',
+  `gst_percent` decimal(5,2) NOT NULL DEFAULT '18.00',
+  `prices_include_gst` tinyint(1) NOT NULL DEFAULT '1',
+  `enabled` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_plans`
+--
+DROP TABLE IF EXISTS `api_plans`;
+CREATE TABLE `api_plans` (
+  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kind` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `credits` int(10) unsigned NOT NULL,
+  `provider_price_paise` int(10) unsigned DEFAULT NULL,
+  `validity_days` int(10) unsigned NOT NULL DEFAULT '30',
+  `markup_type` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'fixed',
+  `markup_paise_per_credit` int(10) unsigned DEFAULT NULL,
+  `markup_percent` decimal(5,2) DEFAULT NULL,
+  `is_estimate` tinyint(1) NOT NULL DEFAULT '0',
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `sort_order` int(11) NOT NULL DEFAULT '0',
+  `razorpay_plan_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `razorpay_plan_price_paise` int(10) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `api_plans_kind_active_index` (`kind`,`active`),
+  KEY `api_plans_razorpay_plan_id_index` (`razorpay_plan_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `contact_messages`
+--
+DROP TABLE IF EXISTS `contact_messages`;
+CREATE TABLE `contact_messages` (
+  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'new',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_purchases`
+--
+DROP TABLE IF EXISTS `api_purchases`;
+CREATE TABLE `api_purchases` (
+  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `workspace_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `api_plan_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `plan_kind` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `plan_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `credits` int(10) unsigned NOT NULL,
+  `validity_days` int(10) unsigned NOT NULL DEFAULT '30',
+  `provider_price_paise` int(10) unsigned DEFAULT NULL,
+  `markup_type` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `markup_paise_per_credit` int(10) unsigned DEFAULT NULL,
+  `markup_percent` decimal(5,2) DEFAULT NULL,
+  `markup_paise` int(10) unsigned NOT NULL DEFAULT '0',
+  `base_price_paise` int(10) unsigned NOT NULL,
+  `gst_percent` decimal(5,2) NOT NULL,
+  `prices_include_gst` tinyint(1) NOT NULL DEFAULT '1',
+  `gst_paise` int(10) unsigned NOT NULL DEFAULT '0',
+  `gst_included_paise` int(10) unsigned NOT NULL DEFAULT '0',
+  `price_paise` int(10) unsigned NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `fulfillment_status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `razorpay_order_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `razorpay_subscription_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `razorpay_payment_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `provider_reference` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `starts_at` timestamp NULL DEFAULT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `api_purchases_workspace_id_index` (`workspace_id`),
+  KEY `api_purchases_api_plan_id_index` (`api_plan_id`),
+  KEY `api_purchases_razorpay_order_id_index` (`razorpay_order_id`),
+  KEY `api_purchases_razorpay_subscription_id_index` (`razorpay_subscription_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_credit_accounts`
+--
+DROP TABLE IF EXISTS `api_credit_accounts`;
+CREATE TABLE `api_credit_accounts` (
+  `workspace_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `balance` int(10) unsigned NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`workspace_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_credit_transactions`
+--
+DROP TABLE IF EXISTS `api_credit_transactions`;
+CREATE TABLE `api_credit_transactions` (
+  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `workspace_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `api_purchase_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kind` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `credits_delta` int(11) NOT NULL,
+  `balance_after` int(10) unsigned NOT NULL,
+  `note` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `api_credit_transactions_workspace_id_index` (`workspace_id`),
+  KEY `api_credit_transactions_api_purchase_id_index` (`api_purchase_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_subscriptions`
+--
+DROP TABLE IF EXISTS `api_subscriptions`;
+CREATE TABLE `api_subscriptions` (
+  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `workspace_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `api_plan_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `api_purchase_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `credits_per_month` int(10) unsigned NOT NULL,
+  `price_paise` int(10) unsigned NOT NULL,
+  `current_period_start` timestamp NULL DEFAULT NULL,
+  `current_period_end` timestamp NULL DEFAULT NULL,
+  `razorpay_order_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `razorpay_subscription_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `razorpay_plan_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `provider_status` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `total_count` int(10) unsigned NOT NULL DEFAULT '120',
+  `cancel_at_period_end` tinyint(1) NOT NULL DEFAULT '0',
+  `credits_through` timestamp NULL DEFAULT NULL,
+  `last_provider_event_at` timestamp NULL DEFAULT NULL,
+  `last_payment_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `api_subscriptions_workspace_id_index` (`workspace_id`),
+  KEY `api_subscriptions_api_plan_id_index` (`api_plan_id`),
+  KEY `api_subscriptions_api_purchase_id_index` (`api_purchase_id`),
+  KEY `api_subscriptions_razorpay_order_id_index` (`razorpay_order_id`),
+  KEY `api_subscriptions_razorpay_subscription_id_index` (`razorpay_subscription_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+--
+-- Table `api_webhook_events`
+--
+DROP TABLE IF EXISTS `api_webhook_events`;
+CREATE TABLE `api_webhook_events` (
+  `event_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `api_subscription_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `event_type` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `provider_event_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`event_id`),
+  KEY `api_webhook_events_api_subscription_id_index` (`api_subscription_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+-- Default API settings and plans. INSERT IGNORE is safe on repeated imports.
+INSERT IGNORE INTO `api_settings` (`id`,`provider_cost_paise_per_credit`,`markup_paise_per_credit`,`gst_percent`,`prices_include_gst`,`enabled`,`created_at`,`updated_at`) VALUES (1,20,10,18.00,1,1,'2026-12-22 00:00:00','2026-12-22 00:00:00');
+INSERT IGNORE INTO `api_plans` (`id`,`kind`,`name`,`description`,`credits`,`provider_price_paise`,`validity_days`,`markup_type`,`markup_paise_per_credit`,`markup_percent`,`is_estimate`,`active`,`sort_order`,`created_at`,`updated_at`) VALUES
+  ('10000000-0000-4000-8000-000000000001','credit_pack','API Starter Pack',NULL,2500,50000,30,'fixed',10,NULL,0,1,1,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('10000000-0000-4000-8000-000000000002','credit_pack','API Growth Pack',NULL,10000,180000,30,'fixed',10,NULL,0,1,2,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('10000000-0000-4000-8000-000000000003','credit_pack','API Plus Pack',NULL,25000,450000,30,'fixed',10,NULL,0,1,3,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('10000000-0000-4000-8000-000000000004','credit_pack','API Pro Pack',NULL,50000,750000,45,'fixed',10,NULL,0,1,4,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('10000000-0000-4000-8000-000000000005','credit_pack','API Scale Pack',NULL,100000,1350000,60,'fixed',10,NULL,0,1,5,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('20000000-0000-4000-8000-000000000001','monthly','API Starter Monthly',NULL,2500,50000,30,'fixed',10,NULL,1,1,1,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('20000000-0000-4000-8000-000000000002','monthly','API Growth Monthly',NULL,10000,180000,30,'fixed',10,NULL,1,1,2,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('20000000-0000-4000-8000-000000000003','monthly','API Pro Monthly',NULL,50000,750000,30,'fixed',10,NULL,1,1,3,'2026-12-22 00:00:00','2026-12-22 00:00:00'),
+  ('20000000-0000-4000-8000-000000000004','monthly','API Scale Monthly',NULL,100000,1350000,30,'fixed',10,NULL,1,1,4,'2026-12-22 00:00:00','2026-12-22 00:00:00');
+
+-- Public website copy, editable only by the super-admin.
+DROP TABLE IF EXISTS `site_content`;
+CREATE TABLE `site_content` (
+  `key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `updated_by` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+INSERT IGNORE INTO `site_content` (`key`,`value`,`updated_by`,`created_at`,`updated_at`) VALUES
+  ('hero_eyebrow','Quick-commerce operations, simplified',NULL,NOW(),NOW()),
+  ('hero_title','Know the price. Protect your margin.',NULL,NOW(),NOW()),
+  ('hero_subtitle','TrueMargin brings competitor price intelligence, margin analysis, and authorized quick-commerce API access into one enterprise workspace for growing brands.',NULL,NOW(),NOW()),
+  ('use_cases_title','From price changes to a clearer next step',NULL,NOW(),NOW()),
+  ('use_cases_subtitle','Give every brand a shared operational view: what changed, where it happened, and what action will protect the margin.',NULL,NOW(),NOW()),
+  ('platform_title','An enterprise workspace for quick-commerce teams',NULL,NOW(),NOW()),
+  ('platform_subtitle','From authorized data collection to daily decisions, TrueMargin gives brands a reliable operating rhythm.',NULL,NOW(),NOW()),
+  ('pricing_title','Simple plans, transparent API credits',NULL,NOW(),NOW()),
+  ('pricing_subtitle','Dashboard SaaS plans and QuickCommerceAPI products are shown separately. All amounts are in Indian rupees.',NULL,NOW(),NOW()),
+  ('resources_title','Authorized integrations. Clear controls.',NULL,NOW(),NOW()),
+  ('resources_subtitle','Built for teams that need useful data without bypassing platform rules.',NULL,NOW(),NOW()),
+  ('contact_title','Tell us what your brand needs',NULL,NOW(),NOW()),
+  ('contact_subtitle','Ask about a plan, an API integration, onboarding, or a price-credit adjustment. Messages go to the TrueMargin team.',NULL,NOW(),NOW());
 
 --
 -- Table `migrations`
@@ -400,11 +806,16 @@ CREATE TABLE `migrations` (
   `migration` VARCHAR(255) NOT NULL,
   `batch` INT NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC;
 
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
   (1, '0001_01_01_000000_create_users_table', 1),
   (2, '0001_01_01_000001_create_cache_table', 1),
   (3, '0001_01_01_000002_create_jobs_table', 1),
   (4, '2025_12_17_000000_create_truemargin_tables', 1),
-  (5, '2025_12_18_000000_add_is_admin_to_users_table', 1);
+  (5, '2025_12_18_000000_add_is_admin_to_users_table', 1),
+  (6, '2026_12_22_000000_create_missing_cache_and_queue_tables', 1),
+  (7, '2026_12_22_000001_create_competitor_price_tables', 1),
+  (8, '2026_12_22_000002_create_price_credit_tables', 1),
+  (9, '2026_12_22_000003_create_api_pricing_and_contact_tables', 1),
+  (10, '2026_12_22_000011_create_site_content_table', 1);

@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    // Competitor prices. Leave the key empty to show sample data.
+    'quickcommerce' => [
+        'key' => env('QUICKCOMMERCE_API_KEY'),
+    ],
+
+    // API pack and subscription checkout. Dashboard billing keeps its existing
+    // configuration and subscription records.
+    'razorpay' => [
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+    ],
+
 ];

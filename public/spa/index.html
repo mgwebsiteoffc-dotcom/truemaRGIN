@@ -17,6 +17,11 @@
   .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
   .field input{width:100%;padding:12px 14px;border:1px solid #E2E8F0;border-radius:12px;font-size:14px;outline:none}
   .field input:focus{border-color:#16A34A}
+  .field select{width:100%;padding:12px 14px;border:1px solid #E2E8F0;border-radius:12px;font-size:14px;background:#fff}
+  .field small{display:block;font-size:12px;color:#64748B;margin-top:5px}
+  .scroll-x{overflow-x:auto}
+  .prod-name a{color:inherit}
+  #view-competitors .page-head{margin-bottom:14px}
   .login-btn{width:100%;padding:13px;border:none;border-radius:12px;background:#16A34A;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}
   .login-btn.secondary{background:#0F172A;margin-top:10px}
   .login-alt{text-align:center;margin-top:14px;font-size:13px;color:#64748B}
@@ -157,7 +162,7 @@
   <div class="login-card">
     <div class="logo"><div class="logo-mark">T</div>True<span>Margin</span></div>
     <h1>Quick Commerce Dashboard</h1>
-    <p>For Blinkit, Zepto, Swiggy Instamart and Flipkart Minutes brands. See total sales, money kept, losing products, stores and stock - in simple words.</p>
+    <p>For Blinkit, Zepto, Swiggy Instamart and Flipkart Minutes brands. Existing brands sign in directly with their email and password. New brands can register for an empty Starter trial below.</p>
     <div id="loginError" class="login-error hidden"></div>
     <div id="loginOk" class="login-ok hidden"></div>
     <div class="field"><label>Email address</label><input id="loginEmail" type="email" placeholder="you@yourbrand.in" value="demo@truemargin.in"></div>
@@ -176,10 +181,10 @@
       <div class="field"><label>Brand name</label><input id="suBrand" placeholder="GlowPure Naturals"></div>
       <div class="field"><label>Email address</label><input id="suEmail" type="email" placeholder="you@yourbrand.in"></div>
       <div class="field"><label>Password (minimum 6 characters)</label><input id="suPassword" type="password" placeholder="Create password"></div>
-      <button class="login-btn" onclick="doSignup()">Create Account and Start</button>
-      <p style="font-size:12px;color:#64748B;margin-top:10px;text-align:center">Your demo data will be copied so you can see the dashboard immediately.</p>
+      <button class="login-btn" onclick="doSignup()">Create Starter trial</button>
+      <p style="font-size:12px;color:#64748B;margin-top:10px;text-align:center">Creates an empty, non-paid Starter workspace. No auto-login and no cloned demo data. Sign in directly afterwards.</p>
     </div>
-    <p style="font-size:12px;color:#94A3B8;margin-top:16px;text-align:center">Demo brand: demo@truemargin.in / demo123<br>Admin: admin@truemargin.in / admin123</p>
+    <p style="font-size:12px;color:#64748B;margin-top:16px;text-align:center"><b>Demo seed only:</b> brand demo@truemargin.in / demo123<br>Super-admin admin@truemargin.in / admin123 · <a href="/site/admin">Platform admin</a><br>Replace these credentials before production use.</p>
   </div>
 </div>
 
@@ -225,7 +230,8 @@
       <div class="nav-item" data-view="weekly" onclick="showView('weekly')"><span class="nav-num">7</span> Weekly Summary</div>
       <div class="nav-item" data-view="import" onclick="showView('import')"><span class="nav-num">8</span> Upload File</div>
       <div class="nav-item" data-view="simulator" onclick="showView('simulator')"><span class="nav-num">9</span> Price Check Tool</div>
-      <div class="nav-item" data-view="billing" onclick="showView('billing')"><span class="nav-num">10</span> Billing and Plans</div>
+      <div class="nav-item" data-view="competitors" onclick="showView('competitors')"><span class="nav-num">10</span> Competitor Prices</div>
+      <div class="nav-item" data-view="billing" onclick="showView('billing')"><span class="nav-num">11</span> Billing and Plans</div>
       </div>
       <div class="side-title hidden" id="adminNavTitle">Admin</div>
       <div class="nav-item hidden" data-view="admin" id="adminNavItem" onclick="showView('admin')"><span class="nav-num">A</span> All Brands</div>
@@ -338,6 +344,7 @@
           <button class="chip" onclick="filterAlerts('attention',this)">Needs Attention</button>
           <button class="chip" onclick="filterAlerts('product',this)">Product Problems</button>
           <button class="chip" onclick="filterAlerts('stock',this)">Stock Problems</button>
+          <button class="chip" onclick="filterAlerts('competitor',this)">Competitors</button>
         </div>
         <div id="alertList"><div class="loading">Loading alerts...</div></div>
       </section>
@@ -430,6 +437,54 @@
         </div>
       </section>
 
+      <!-- COMPETITORS -->
+      <section id="view-competitors" class="view">
+        <div class="page-head"><h1>Competitor Prices</h1><p>What similar products cost on each app, and whether you can match the price without losing money.</p></div>
+        <div id="cpNotice" class="explain hidden"></div>
+        <div id="cpStatus" class="hidden"></div>
+        <div id="cpLoading" class="loading">Loading competitor prices...</div>
+        <div id="cpResults" class="hidden">
+          <div id="cpSummary" class="kpi-grid"></div>
+          <div class="card" id="cpAdviceCard"><h2>What to do</h2><p class="sub">Your price against the cheapest similar product in stock. Other pack sizes are converted to yours.</p>
+            <div class="scroll-x"><table><thead><tr><th>Product</th><th>App</th><th>Your Price</th><th>Cheapest Rival</th><th>You Keep per Piece</th><th>What to Do</th></tr></thead><tbody id="cpAdvice"></tbody></table></div>
+          </div>
+          <div class="card"><h2>What you are watching</h2>
+            <div class="scroll-x"><table><thead><tr><th>Watching</th><th>Apps and Areas</th><th>Last Checked</th><th>Found</th><th></th></tr></thead><tbody id="cpWatches"></tbody></table></div>
+          </div>
+          <div id="cpDetail" class="card hidden"></div>
+        </div>
+        <div id="cpForm" class="card hidden">
+          <h2>Watch a product or a category</h2>
+          <p class="sub">We check prices automatically and alert you when a rival undercuts you, when a cheaper rival sells out, or when many rivals in a category cut prices at once.</p>
+          <div class="filter-row">
+            <button class="chip active" data-kind="product" onclick="cpSetKind('product')">One product</button>
+            <button class="chip" data-kind="category" onclick="cpSetKind('category')">A whole category</button>
+          </div>
+          <div class="two-col">
+            <div>
+              <div class="field"><label>Your product to compare with</label><select id="cpProduct" onchange="cpPickProduct()"></select></div>
+              <div class="field" data-for="product"><label>Search words</label><input id="cpTitle" maxlength="100" placeholder="Vitamin C Serum"><small>The words a customer would type. Add a brand name to follow only that brand.</small></div>
+              <div class="field hidden" data-for="category"><label>Category</label><select id="cpCategory"></select></div>
+              <div class="field"><label>Your pack size</label><input id="cpPack" maxlength="30" placeholder="30 ml"><small>Leave empty to compare prices as they are.</small></div>
+            </div>
+            <div>
+              <div class="field"><label>Apps</label><div class="filter-row" id="cpApps"></div></div>
+              <div class="field"><label>Areas</label><div class="filter-row" id="cpAreas"></div>
+                <div id="cpOther" class="explain hidden">
+                  <div class="field"><label>Area name</label><input id="cpOtherLabel" maxlength="60" placeholder="Salt Lake, Kolkata"></div>
+                  <div class="field"><label>Pincode</label><input id="cpOtherPin" maxlength="6" inputmode="numeric" placeholder="700091"></div>
+                  <div class="field"><label>Map location</label><input id="cpOtherMap" placeholder="22.5765, 88.4337"><small>In Google Maps, right click the place and click the numbers to copy them.</small></div>
+                  <button class="btn small" onclick="cpAddArea()">Add This Area</button>
+                </div>
+              </div>
+              <div class="field"><label>How often</label><select id="cpEvery" onchange="cpCost()"><option value="24">Once a day</option><option value="12">Every 12 hours</option><option value="6">Every 6 hours</option><option value="3">Every 3 hours</option></select></div>
+            </div>
+          </div>
+          <p id="cpCost" class="sub"></p>
+          <button class="btn primary" id="cpAddBtn" onclick="cpAdd()">Start Watching</button>
+        </div>
+      </section>
+
       <!-- BILLING -->
       <section id="view-billing" class="view">
         <div class="page-head"><h1>Billing and Plans</h1><p>Choose a plan that fits your brand. Starter shows 2 platforms. Pro shows all 4 platforms. Scale adds WhatsApp summary. Yearly payment gives 20 percent discount (applied at checkout).</p></div>
@@ -516,6 +571,7 @@ function showView(id){
   if(id==="payouts") loadPayouts();
   if(id==="alerts") loadAlerts();
   if(id==="weekly"){ loadDigest(); loadDigestSettings(); loadDigestLogs(); }
+  if(id==="competitors") loadCompetitors();
   if(id==="billing") loadBilling();
   if(id==="admin"){ loadAdminStats(); loadAdminBrands(); }
 }
@@ -536,6 +592,11 @@ async function api(path, opts){
   if(token){
     opts.headers = opts.headers || {};
     opts.headers["Authorization"] = "Bearer " + token;
+  }
+  var adminToken = localStorage.getItem("tm_admin_token");
+  if(adminToken && localStorage.getItem("tm_impersonating")){
+    opts.headers = opts.headers || {};
+    opts.headers["X-Admin-Token"] = adminToken;
   }
   var res = await fetch(path, opts);
   var data = await res.json().catch(function(){ return {}; });
@@ -569,9 +630,13 @@ async function doSignup(){
   var email=document.getElementById('suEmail').value.trim();
   var pw=document.getElementById('suPassword').value;
   try{
-    var d=await api("/api/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,brand:brand,email:email,password:pw})});
-    showLoginOk("Account created. Welcome, "+name+". Opening dashboard...");
-    setTimeout(function(){ enterApp(d); },800);
+    await api("/api/auth/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,brand:brand,email:email,password:pw})});
+    localStorage.removeItem("tm_token");
+    localStorage.removeItem("tm_user");
+    document.getElementById('loginEmail').value=email;
+    document.getElementById('loginPassword').value=pw;
+    document.getElementById('signupBox').classList.add('hidden');
+    showLoginOk("Starter trial created for "+brand+". No automatic login: sign in directly with the email and password now filled in above.");
   }catch(e){ showLoginError(e.message); }
 }
 async function doLogout(){
@@ -597,6 +662,9 @@ function isAdminSession(){
   if(localStorage.getItem("tm_admin")==="1") return true;
   return !!localStorage.getItem("tm_admin_token");
 }
+function isImpersonating(){
+  return !!(localStorage.getItem("tm_admin_token") && localStorage.getItem("tm_impersonating"));
+}
 function enterApp(d){
   if(d && d.token){ localStorage.setItem("tm_token", d.token); }
   if(d && d.email){
@@ -619,12 +687,13 @@ function enterApp(d){
   document.getElementById('impersonateBar').classList.toggle('hidden', !imp);
   if(imp) document.getElementById('impersonateBrand').textContent = imp;
   window.__inApp = true;
+  cpForget();
   showApp(true);
   // A pure admin (not looking at a brand) gets the admin panel, not brand data.
   var pureAdmin = !!d.is_admin && !imp;
   document.getElementById('brandNavGroup').classList.toggle('hidden', pureAdmin);
   if(pureAdmin){ showView('admin'); return; }
-  if(imp){ showView('overview'); }
+  showView('overview');   // not the page the last login left open
   updatePlanBadge();
   if(typeof loadOverview === "function"){ loadOverview(); }
   loadAlertsCount();
@@ -782,7 +851,7 @@ function renderAlerts(cat){
     var sevLabel = a.severity==="problem"?"Problem":(a.severity==="attention"?"Needs attention":"Good news");
     var done = a.state!=="open";
     html+='<div class="alert-card '+a.severity+(done?' done':'')+'" data-id="'+a.id+'"><div class="alert-tag"><span class="'+pillClass(a.severity==="problem"?"red":(a.severity==="attention"?"amber":"green"))+'">'+sevLabel+'</span><br><small style="color:#64748B">'+a.category+'</small></div>'+
-    '<div class="alert-body"><b>'+a.title+'</b><p>'+a.detail+' <b>What to do:</b> '+a.action_text+'. Owner: '+a.owner+'.</p></div>'+
+    '<div class="alert-body"><b>'+esc(a.title)+'</b><p>'+esc(a.detail)+' <b>What to do:</b> '+esc(a.action_text)+'. Owner: '+a.owner+'.</p></div>'+
     '<div class="alert-actions"><button class="btn small primary" onclick="resolveAlert(\''+a.id+'\',this)">Mark as Done</button><button class="btn small" onclick="toast(\''+a.owner+' has been informed\')">Tell '+a.owner+'</button></div></div>';
   });
   document.getElementById('alertList').innerHTML=html||'<div class="loading">No alerts in this category.</div>';
@@ -877,10 +946,260 @@ async function runSim(){
     else { adv.style.background='#F0FDF4'; adv.style.borderColor='#BBF7D0'; adv.textContent='Good result. This price and discount will make good money.'; }
   }catch(e){}
 }
+// Names from other apps are not ours, so they must never be used as HTML.
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return "&#"+c.charCodeAt(0)+";"; });
+}
+var cp={data:null, kind:"product", apps:[], areas:[], open:null, busy:false, catFor:null};
+// Called at every login, so one brand never sees what another brand left on the page.
+function cpForget(){
+  cp.data=null; cp.apps=[]; cp.open=null; cp.catFor=null;
+  ['cpResults','cpDetail','cpForm','cpStatus'].forEach(function(id){ document.getElementById(id).classList.add('hidden'); });
+  document.getElementById('cpLoading').textContent='Loading competitor prices...';
+  document.getElementById('cpLoading').classList.remove('hidden');
+}
+async function loadCompetitors(){
+  var loading=document.getElementById('cpLoading');
+  try{
+    var d=await api("/api/competitors");
+    // Keep areas that were added on this page but are not saved with a watch yet.
+    (cp.data?cp.data.form.places:[]).forEach(function(p){
+      if(!d.form.places.some(function(q){ return q.pincode===p.pincode; })) d.form.places.push(p);
+    });
+    cp.data=d;
+    if(!cp.apps.length) cpResetForm();
+    cpRender();
+    loading.classList.add('hidden');
+    document.getElementById('cpForm').classList.remove('hidden');
+    if(cp.open) await cpShow(cp.open);
+  }catch(e){ loading.textContent=e.message; loading.classList.remove('hidden'); }
+}
+function cpStatus(msg, bad){
+  var s=document.getElementById('cpStatus');
+  s.className=msg?(bad?'login-error':'login-ok'):'hidden';
+  s.textContent=msg||"";
+}
+function cpTime(iso){
+  return iso ? new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) : 'Not yet';
+}
+function cpRender(){
+  var d=cp.data, note=document.getElementById('cpNotice');
+  if(d.admin_review){
+    note.classList.remove('hidden');
+    note.innerHTML='<b>Super-admin review mode.</b> No purchase is needed to view this brand. '+(d.live?'Live data view is available; paid checks and changes are disabled for this review.':'Sample or saved data is shown; paid checks and changes are disabled for this review.');
+  }else{
+    note.classList.toggle('hidden', d.live);
+    note.innerHTML='<b>These are sample prices, not real ones.</b> '+(d.live_available
+      ? 'Live prices start when you choose a plan. <button class="btn small" onclick="showView(\'billing\')">See Plans</button>'
+      : 'You can try everything on this page. Live prices are not switched on yet.');
+  }
+  document.getElementById('cpResults').classList.toggle('hidden', !d.watches.length);
+  document.getElementById('cpAdviceCard').classList.toggle('hidden', !d.advice.length);
+
+  var over=d.usage.needed>d.usage.limit;
+  document.getElementById('cpSummary').innerHTML=
+    '<div class="kpi"><div class="kpi-label">Rival is Cheaper</div><div class="kpi-value"'+(d.cheaper_count?' style="color:#DC2626"':'')+'>'+d.cheaper_count+' of '+d.advice.length+'</div><div class="kpi-sub">products and apps you watch</div></div>'+
+    '<div class="kpi"><div class="kpi-label">Price Cuts</div><div class="kpi-value">'+d.cuts_7_days+'</div><div class="kpi-sub">rival products in the last 7 days</div></div>'+
+    '<div class="kpi"><div class="kpi-label">Checks Used This Month</div><div class="kpi-value">'+d.usage.used.toLocaleString('en-IN')+' / '+d.usage.limit.toLocaleString('en-IN')+'</div><div class="kpi-sub">You need about '+d.usage.needed.toLocaleString('en-IN')+' a month</div>'+
+      (over?'<div class="kpi-note note-amber">More than your plan has. Checks stop when they are used up.</div>':'')+'</div>';
+
+  var html="";
+  d.advice.forEach(function(a){
+    var from={live:'seen on the app', average:'average from your sales', mrp:'your MRP'}[a.your_price_from];
+    var keep=function(p){ return p==null?'-':(p<0?'<span class="money-bad">Lose '+fmtRs(-p)+'</span>':'<span class="money-good">Rs '+Math.round(p/100)+'</span>'); };
+    var rival='-';
+    if(a.rival){
+      var asSold=a.rival.price_paise!==a.rival_price_paise ? ' ('+fmtRs(a.rival.price_paise)+' for '+esc(a.rival.pack_label)+')' : '';
+      rival='<b>'+fmtRs(a.rival_price_paise)+'</b>'+asSold+'<br><small>'+esc(a.rival.name)+'<br>'+esc(a.rival.place)+'</small>';
+    }
+    html+='<tr><td><span class="prod-name">'+esc(a.product_name)+'</span><br><span class="prod-code">Code: '+esc(a.product_code)+'</span></td><td>'+esc(a.platform)+'</td>'+
+      '<td><b>'+fmtRs(a.your_price_paise)+'</b><br><small>'+from+'</small></td><td>'+rival+'</td>'+
+      '<td>Now: '+keep(a.kept_now_paise)+(a.rival_is_cheaper?'<br>If you match: '+keep(a.kept_if_match_paise):'')+'</td>'+
+      '<td class="reason"><span class="'+pillClass(a.key)+'">'+esc(a.headline)+'</span><br>'+esc(a.advice)+'</td></tr>';
+  });
+  document.getElementById('cpAdvice').innerHTML=html;
+
+  html="";
+  d.watches.forEach(function(w){
+    var found=w.rivals+' rival'+(w.rivals===1?'':'s');
+    if(w.position) found+='<br><small>You are number '+w.position.rank+' of '+w.position.of+', cheapest first. Middle price '+fmtRs(w.position.middle_paise)+', yours '+fmtRs(w.position.your_price_paise)+'.</small>';
+    html+='<tr><td><b>'+esc(w.title)+'</b><br><small>'+(w.kind==='category'?'Whole category':'Product search')+(w.pack?' - '+esc(w.pack):'')+'</small></td>'+
+      '<td>'+esc(w.platforms.join(', '))+'<br><small>'+esc(w.places.join('; '))+'</small></td>'+
+      '<td>'+cpTime(w.last_check)+'<br><small>'+({24:'Once a day'}[w.every_hours]||'Every '+w.every_hours+' hours')+'</small>'+(w.problem?'<br><small class="money-warn">'+esc(w.problem)+'</small>':'')+'</td>'+
+      '<td>'+found+'</td><td style="white-space:nowrap"><button class="btn small" onclick="cpShow(\''+w.id+'\',true)">See Prices</button> <button class="btn small" onclick="cpCheckNow(\''+w.id+'\')">Check Now</button> <button class="btn small" onclick="cpRemove(\''+w.id+'\')">Remove</button></td></tr>';
+  });
+  document.getElementById('cpWatches').innerHTML=html;
+  cpDrawChoices();
+}
+async function cpShow(id, scroll){
+  var box=document.getElementById('cpDetail');
+  try{
+    var d=await api("/api/competitors/watches/"+id);
+    cp.open=id;
+    var row=function(p){
+      var places={};   // areas with the same price share one line
+      p.prices.forEach(function(x){
+        var was=x.previous_price_paise && x.previous_price_paise!==x.price_paise ? ' <small>was '+fmtRs(x.previous_price_paise)+'</small>' : '';
+        var price=x.in_stock ? '<b>'+fmtRs(x.price_paise)+'</b>'+was : '<b>Out of stock</b> <small>'+fmtRs(x.price_paise)+'</small>';
+        (places[price]=places[price]||[]).push(esc(x.place));
+      });
+      var prices=Object.keys(places).map(function(k){ return k+'<br><small>'+places[k].join('; ')+'</small>'; }).join('<br>');
+      var name=p.url ? '<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.name)+'</a>' : esc(p.name);
+      var pick=[['rival','Rival'],['own','My product'],['ignored','Not similar']].map(function(r){ return '<option value="'+r[0]+'"'+(p.role===r[0]?' selected':'')+'>'+r[1]+'</option>'; }).join('');
+      return '<tr><td><span class="prod-name">'+name+'</span><br><small>'+esc([p.brand,p.pack_label].filter(Boolean).join(' - '))+'</small></td><td>'+esc(p.platform)+'</td><td>'+prices+'</td>'+
+        (d.pack?'<td>'+(p.same_size_paise==null?'<small>Cannot compare</small>':fmtRs(p.same_size_paise))+'</td>':'')+
+        '<td><select onchange="cpRole(\''+p.id+'\',this.value)">'+pick+'</select></td></tr>';
+    };
+    var table=function(list){
+      return '<div class="scroll-x"><table><thead><tr><th>Product</th><th>App</th><th>Price</th>'+(d.pack?'<th>For '+esc(d.pack)+'</th>':'')+'<th>This Is</th></tr></thead><tbody>'+list.map(row).join('')+'</tbody></table></div>';
+    };
+    var counted=d.products.filter(function(p){ return p.role!=='ignored'; }), rest=d.products.filter(function(p){ return p.role==='ignored'; });
+    box.innerHTML='<h2>Prices for '+esc(d.title)+'</h2><p class="sub">Is something here not really a rival? Change it in the last column and we will remember.</p>'+
+      (d.products.length?table(counted):'<div class="loading">No prices yet. Click Check Now.</div>')+
+      (rest.length?'<details><summary>Not similar, so not counted ('+rest.length+')</summary>'+table(rest)+'</details>':'');
+    box.classList.remove('hidden');
+    if(scroll) box.scrollIntoView({behavior:'smooth'});
+  }catch(e){ cp.open=null; box.classList.add('hidden'); toast(e.message); }
+}
+async function cpRole(id, role){
+  try{ await api("/api/competitors/products/"+id+"/role",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:role})}); }
+  catch(e){ toast(e.message); }
+  loadCompetitors();
+}
+async function cpRemove(id){
+  if(!confirm("Stop watching this? Its saved prices are deleted.")) return;
+  try{
+    var d=await api("/api/competitors/watches/"+id+"/remove",{method:"POST"});
+    if(cp.open===id){ cp.open=null; document.getElementById('cpDetail').classList.add('hidden'); }
+    toast(d.message); loadCompetitors();
+  }catch(e){ toast(e.message); }
+}
+function cpCheckNow(id){
+  if(cp.data.admin_review){ cpStatus('Admin review cannot run paid price checks. Ask the brand to run this check.', true); return; }
+  var w=cp.data.watches.filter(function(x){ return x.id===id; })[0];
+  cpRun(id, w.pairs);
+}
+// One app and one area per call, so the page can show progress and no call runs long.
+async function cpRun(id, pairs){
+  if(cp.data.admin_review){ cpStatus('Admin review cannot run paid price checks. Ask the brand to run this check.', true); return; }
+  if(cp.busy){ toast('Please wait for the running check'); return; }
+  if(!pairs.length){ cpStatus('Your plan does not include this app any more. Upgrade to check it again.', true); return; }
+  cp.busy=true;
+  cpStatus('Checking prices...');
+  document.getElementById('cpStatus').scrollIntoView({behavior:'smooth',block:'center'});
+  var problems=[], found=0;
+  for(var i=0;i<pairs.length;i++){
+    var p=pairs[i];
+    cpStatus('Checking '+p.platform+' in '+p.place+' ('+(i+1)+' of '+pairs.length+')...');
+    try{
+      var r=await api("/api/competitors/watches/"+id+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
+      if(r.ok){ found+=r.items; continue; }
+      if(problems.indexOf(r.error)<0) problems.push(r.error);
+      if(r.stop) break;
+    }catch(e){ problems.push(e.message); break; }
+  }
+  cp.busy=false;
+  if(problems.length) cpStatus((found?found+' products found. ':'')+problems.join(' '), !found);
+  else cpStatus('Prices are up to date. '+found+' products found.');
+  await loadCompetitors();
+  loadAlertsCount();
+}
+function cpResetForm(){
+  var f=cp.data.form;
+  cp.apps=f.platforms.slice(0,2); cp.areas=[f.places[0].pincode];
+  document.getElementById('cpProduct').innerHTML=f.products.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'; }).join('')+'<option value="">None, only show me prices</option>';
+  cpPickProduct(); cpSetKind('product');
+}
+function cpPickProduct(){
+  var id=document.getElementById('cpProduct').value, p=cp.data.form.products.filter(function(x){ return x.id===id; })[0];
+  document.getElementById('cpTitle').value=p?p.words:'';
+  document.getElementById('cpPack').value=p&&p.pack?p.pack:'';
+}
+function cpSetKind(kind){
+  cp.kind=kind;
+  document.querySelectorAll('#cpForm [data-kind]').forEach(function(b){ b.classList.toggle('active', b.dataset.kind===kind); });
+  document.querySelectorAll('#cpForm [data-for]').forEach(function(b){ b.classList.toggle('hidden', b.dataset.for!==kind); });
+  if(kind==='category') cp.apps=cp.apps.slice(0,1);
+  cpDrawChoices(); cpLoadCategories();
+}
+function cpDrawChoices(){
+  var f=cp.data.form;
+  document.getElementById('cpApps').innerHTML=f.platforms.map(function(p,i){ return '<button class="chip'+(cp.apps.indexOf(p)<0?'':' active')+'" onclick="cpToggleApp('+i+')">'+esc(p)+'</button>'; }).join('');
+  document.getElementById('cpAreas').innerHTML=f.places.map(function(p,i){ return '<button class="chip'+(cp.areas.indexOf(p.pincode)<0?'':' active')+'" onclick="cpToggleArea('+i+')">'+esc(p.label+(p.city?', '+p.city:''))+'</button>'; }).join('')+
+    '<button class="chip" onclick="document.getElementById(\'cpOther\').classList.toggle(\'hidden\')">+ Other area</button>';
+  cpCost();
+}
+function cpToggle(list, value){
+  var i=list.indexOf(value);
+  if(i<0) list.push(value); else if(list.length>1) list.splice(i,1);
+}
+function cpToggleApp(i){
+  var app=cp.data.form.platforms[i];
+  if(cp.kind==='category') cp.apps=[app]; else cpToggle(cp.apps, app);
+  cpDrawChoices(); cpLoadCategories();
+}
+function cpToggleArea(i){
+  cpToggle(cp.areas, cp.data.form.places[i].pincode);
+  cpDrawChoices(); cpLoadCategories();
+}
+function cpAddArea(){
+  var label=document.getElementById('cpOtherLabel').value.trim(), pin=document.getElementById('cpOtherPin').value.trim();
+  var map=document.getElementById('cpOtherMap').value.match(/^\s*\(?(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\)?\s*$/);
+  if(!label||!/^[1-9]\d{5}$/.test(pin)||!map){ toast('Please fill the area name, a 6 digit pincode and the map location'); return; }
+  cp.data.form.places=cp.data.form.places.filter(function(p){ return p.pincode!==pin; }).concat([{label:label,city:'',pincode:pin,lat:+map[1],lon:+map[2]}]);
+  if(cp.areas.indexOf(pin)<0) cp.areas.push(pin);
+  document.getElementById('cpOther').classList.add('hidden');
+  cpDrawChoices(); cpLoadCategories();
+}
+function cpPlaces(){
+  return cp.data.form.places.filter(function(p){ return cp.areas.indexOf(p.pincode)>=0; });
+}
+async function cpLoadCategories(){
+  var box=document.getElementById('cpCategory'), p=cpPlaces()[0], want=cp.apps[0]+p.pincode;
+  if(cp.kind!=='category'||cp.catFor===want) return;   // same list, keep what was chosen
+  if(cp.data.admin_review){ box.innerHTML='<option value="">Admin review: new category lookup disabled</option>'; return; }
+  cp.catFor=want;
+  box.innerHTML='<option value="">Loading categories...</option>';
+  try{
+    var d=await api("/api/competitors/categories?"+new URLSearchParams({platform:cp.apps[0],label:p.label,city:p.city,pincode:p.pincode,lat:p.lat,lon:p.lon}));
+    if(want!==cp.catFor) return;
+    box.innerHTML='<option value="">Choose a category</option>'+d.data.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'; }).join('');
+  }catch(e){ if(want===cp.catFor){ cp.catFor=null; box.innerHTML='<option value="">'+esc(e.message)+'</option>'; } }
+}
+function cpCost(){
+  var d=cp.data, every=+document.getElementById('cpEvery').value;
+  if(d.admin_review){ document.getElementById('cpCost').textContent='Admin review: paid checks and category lookups are disabled; no credits will be used.'; return; }
+  var need=Math.ceil(cp.apps.length*cp.areas.length*d.form.cost[cp.kind]*720/every);
+  document.getElementById('cpCost').textContent='Uses about '+need.toLocaleString('en-IN')+' of your '+d.usage.limit.toLocaleString('en-IN')+' price checks a month.'+
+    (d.usage.needed+need>d.usage.limit?' With what you already watch, that is more than your plan has.':'');
+}
+async function cpAdd(){
+  if(cp.busy){ toast('Please wait for the running check'); return; }
+  var cat=document.getElementById('cpCategory'), isCat=cp.kind==='category';
+  var body={
+    kind:cp.kind, product_id:document.getElementById('cpProduct').value||null, pack:document.getElementById('cpPack').value.trim(),
+    title:isCat?(cat.value?cat.options[cat.selectedIndex].text.slice(-100):''):document.getElementById('cpTitle').value.trim(),
+    category_id:isCat?cat.value:null, platforms:cp.apps, places:cpPlaces(), every_hours:+document.getElementById('cpEvery').value
+  };
+  if(isCat&&!cat.value){ toast('Choose a category'); return; }
+  var btn=document.getElementById('cpAddBtn'); btn.disabled=true;
+  try{
+    var d=await api("/api/competitors/watches",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    cp.open=d.id;
+    await cpRun(d.id, d.pairs);
+  }catch(e){ toast(e.message); }
+  btn.disabled=false;
+}
 async function updatePlanBadge(){
+  if(isImpersonating()){ document.getElementById('planBadge').textContent='Admin review'; return; }
   try{ var d=await api("/api/billing/status"); document.getElementById('planBadge').textContent="Plan: "+d.plan_name; }catch(e){}
 }
 async function loadBilling(){
+  if(isImpersonating()){
+    document.getElementById('billingStatus').innerHTML='<div class="login-ok">Super-admin review mode: no purchase is required to view this brand. Use <b>All Brands</b> in the admin panel to change its plan or billing status.</div>';
+    document.getElementById('planCards').innerHTML='<p class="sub">Purchase controls are hidden during admin review. Paid checkout remains available to the brand through its own account.</p>';
+    return;
+  }
   try{
     var st=await api("/api/billing/status");
     var pl=await api("/api/billing/plans");
@@ -892,7 +1211,7 @@ async function loadBilling(){
     pl.plans.forEach(function(p){
       var featured = p.key==="pro" ? ' style="border-color:#16A34A;background:#F0FDF4"' : '';
       var btn = p.current ? '<button class="btn" disabled>Current Plan</button>' : '<button class="btn primary" onclick="checkoutPlan(\''+p.key+'\')">Choose '+p.name+'</button>';
-      html+='<div class="card"'+featured+'><h2>'+p.name+(p.key==="pro"?' - Most Popular':'')+'</h2><div style="font-size:26px;font-weight:800">'+fmtRs(p.price_paise)+'<small style="font-size:13px;color:#64748B"> / month</small></div><p class="sub">'+p.desc+'</p><ul style="font-size:13px;color:#475569;padding-left:18px;margin-bottom:12px"><li>'+p.platforms+' platforms</li><li>'+p.stores_limit+' stores</li><li>'+p.imports_per_month+' uploads per month</li><li>Slack: '+(p.slack?'Yes':'No')+' - WhatsApp: '+(p.whatsapp?'Yes':'No')+'</li></ul>'+btn+'</div>';
+      html+='<div class="card"'+featured+'><h2>'+p.name+(p.key==="pro"?' - Most Popular':'')+'</h2><div style="font-size:26px;font-weight:800">'+fmtRs(p.price_paise)+'<small style="font-size:13px;color:#64748B"> / month</small></div><p class="sub">'+p.desc+'</p><ul style="font-size:13px;color:#475569;padding-left:18px;margin-bottom:12px"><li>'+p.platforms+' platforms</li><li>'+p.stores_limit+' stores</li><li>'+p.imports_per_month+' uploads per month</li><li>'+p.price_checks.toLocaleString('en-IN')+' competitor price checks per month</li><li>Slack: '+(p.slack?'Yes':'No')+' - WhatsApp: '+(p.whatsapp?'Yes':'No')+'</li></ul>'+btn+'</div>';
     });
     document.getElementById('planCards').innerHTML=html;
   }catch(e){ document.getElementById('billingStatus').innerHTML='<div class="login-error">'+e.message+'</div>'; }
@@ -1049,15 +1368,39 @@ async function showAdminBrand(id){
   try{
     var b=await adminApi("/api/admin/brand/"+id);
     var box=document.getElementById('adminDetail');
+    var c=b.price_credits||{used:0,limit:0,plan_limit:0,custom_limit:false};
+    var history=(b.credit_adjustments||[]).map(function(a){
+      return '<div style="border-top:1px solid #E2E8F0;padding:8px 0;font-size:12px"><b>'+(a.amount>0?'+':'')+esc(a.amount)+'</b> credits: '+esc(a.previous_limit)+' → '+esc(a.new_limit)+'<br>'+esc(a.reason)+' · '+esc(a.created_at)+'</div>';
+    }).join('');
     box.classList.remove('hidden');
-    box.innerHTML='<h2>'+b.brand_name+'</h2><p class="sub">Owner: '+b.owner_name+' ('+b.email+') - Joined '+b.created_at+'</p>'+
+    box.innerHTML='<h2>'+esc(b.brand_name)+'</h2><p class="sub">Owner: '+esc(b.owner_name)+' ('+esc(b.email)+') - Joined '+esc(b.created_at)+'</p>'+
       '<div class="kpi-grid">'+
-      '<div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-value">'+b.plan+'</div><div class="kpi-sub">'+b.plan_status+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Stores</div><div class="kpi-value">'+b.stores+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Products</div><div class="kpi-value">'+b.products+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Payouts</div><div class="kpi-value">'+b.payouts+'</div></div></div>'+
-      '<p style="font-size:13px;color:#64748B">Payment ids: '+((b.subscription&&b.subscription.razorpay_payment_id)||"none")+'</p>';
+      '<div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-value">'+esc(b.plan)+'</div><div class="kpi-sub">'+esc(b.plan_status)+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Stores</div><div class="kpi-value">'+esc(b.stores)+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Products</div><div class="kpi-value">'+esc(b.products)+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Payouts</div><div class="kpi-value">'+esc(b.payouts)+'</div></div></div>'+
+      '<div style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-top:14px">'+
+      '<h3 style="margin:0 0 6px">Price credits</h3>'+
+      '<p style="font-size:13px;color:#475569">Used <b>'+esc(c.used)+'</b> of <b>'+esc(c.limit)+'</b> credits this month. Plan limit: '+esc(c.plan_limit)+(c.custom_limit?' · <span style="color:#7C2D12">Admin override</span>':'')+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+      '<input id="adminCreditAmount" type="number" step="1" placeholder="Add 100 or deduct 50" style="flex:1;min-width:180px;padding:10px;border:1px solid #E2E8F0;border-radius:10px">'+
+      '<input id="adminCreditReason" placeholder="Reason for this change" style="flex:2;min-width:180px;padding:10px;border:1px solid #E2E8F0;border-radius:10px">'+
+      '<button class="btn small primary" onclick="adjustAdminCredits(\''+b.id+'\')">Save credit change</button></div>'+
+      '<p style="font-size:12px;color:#64748B;margin-top:8px">Positive adds credits; negative deducts. The allowance cannot go below credits already used. This does not change the provider\'s external balance.</p>'+
+      (history ? '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px">Recent credit changes</summary>'+history+'</details>' : '')+
+      '</div>'+
+      '<p style="font-size:13px;color:#64748B;margin-top:12px">Payment ids: '+esc((b.subscription&&b.subscription.razorpay_payment_id)||"none")+'</p>';
     try{ box.scrollIntoView({behavior:'smooth'}); }catch(e){}
+  }catch(e){ toast(e.message); }
+}
+async function adjustAdminCredits(id){
+  var amount=Number(document.getElementById('adminCreditAmount').value);
+  var reason=document.getElementById('adminCreditReason').value.trim();
+  if(!Number.isInteger(amount)||amount===0){ toast('Enter a whole number of credits to add or deduct.'); return; }
+  if(!reason){ toast('Add a reason for this credit change.'); return; }
+  try{
+    var d=await adminApi("/api/admin/brand/"+id+"/credits",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:amount,reason:reason})});
+    toast(d.message); await showAdminBrand(id); loadAdminBrands();
   }catch(e){ toast(e.message); }
 }
 async function setAdminPlan(id, plan){
@@ -1115,13 +1458,13 @@ async function saveDigestSettings(){
   var body={email_enabled:document.getElementById('dgEmailOn').checked,email_to:document.getElementById('dgEmailTo').value,slack_enabled:document.getElementById('dgSlackOn').checked,slack_webhook:document.getElementById('dgSlackUrl').value,whatsapp_enabled:document.getElementById('dgWaOn').checked,whatsapp_to:document.getElementById('dgWaTo').value,send_day:"Monday 8 AM"};
   try{
     var d=await api("/api/digest/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    document.getElementById('digestMsg').innerHTML='<div class="login-ok">'+d.message+'</div>';
+    document.getElementById('digestMsg').innerHTML='<div class="login-ok">'+esc(d.message)+'</div>';
   }catch(e){ document.getElementById('digestMsg').innerHTML='<div class="login-error">'+e.message+'</div>'; }
 }
 async function sendDigest(channel){
   try{
     var d=await api("/api/digest/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel:channel})});
-    document.getElementById('digestMsg').innerHTML='<div class="login-ok"><b>'+channel.toUpperCase()+' - '+d.status+'</b><br>'+d.note+'<br><br><span style="white-space:pre-wrap;font-size:12px">'+d.preview+'</span></div>';
+    document.getElementById('digestMsg').innerHTML='<div class="login-ok"><b>'+esc(channel.toUpperCase())+' - '+esc(d.status)+'</b><br>'+esc(d.note)+'<br><br><span style="white-space:pre-wrap;font-size:12px">'+esc(d.preview)+'</span></div>';
     loadDigestLogs();
   }catch(e){ document.getElementById('digestMsg').innerHTML='<div class="login-error">'+e.message+'</div>'; }
 }
@@ -1130,7 +1473,7 @@ async function loadDigestLogs(){
     var d=await api("/api/digest/logs");
     if(!d.data.length){ document.getElementById('digestLogs').innerHTML='<p style="font-size:13px;color:#64748B">No sends yet.</p>'; return; }
     var html="";
-    d.data.forEach(function(l){ html+='<div style="border:1px solid #E2E8F0;border-radius:10px;padding:10px;margin-bottom:8px"><b>'+l.channel+'</b> - '+l.status+'<br><small style="color:#64748B">'+l.created_at+' - '+(l.destination||'no destination set')+'</small></div>'; });
+    d.data.forEach(function(l){ html+='<div style="border:1px solid #E2E8F0;border-radius:10px;padding:10px;margin-bottom:8px"><b>'+esc(l.channel)+'</b> - '+esc(l.status)+'<br><small style="color:#64748B">'+esc(l.created_at)+' - '+esc(l.destination||'no destination set')+'</small></div>'; });
     document.getElementById('digestLogs').innerHTML=html;
   }catch(e){}
 }
@@ -1140,6 +1483,7 @@ async function loadDigestLogs(){
   if(window.__inApp){ return; }          // already logged in this session
   if(!token){ return; }                   // nothing to restore
   var hdr = {headers:{"Authorization":"Bearer "+token}};
+  if(isImpersonating()){ hdr.headers["X-Admin-Token"]=localStorage.getItem("tm_admin_token"); }
   var d = await fetch("/api/auth/me", hdr).then(function(r){ return r.json(); }).catch(function(){ return {}; });
   if(d.logged_in){ enterApp(d); return; }
   // Some hosts strip/deny cookies; try a protected call with the stored token.
